@@ -5,8 +5,6 @@ on:
     secrets:
       CLAUDE_CODE_OAUTH_TOKEN:
         required: true
-      AGENT_CONFIG_TOKEN:
-        required: true
 
 jobs:
   agent:
@@ -40,7 +38,6 @@ jobs:
         uses: actions/checkout@v7
         with:
           repository: crisfcodes/agent-config
-          token: ${{ secrets.AGENT_CONFIG_TOKEN }}
           path: .agent-config
 
       - name: Install global conventions

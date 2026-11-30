@@ -75,7 +75,7 @@ Agrega una función `link_<agente>` en `install.sh` que enlace su carpeta global
 ## Activar la revisión de PR en un repo
 
 1. Instala la Claude GitHub App en el repo.
-2. Agrega los secrets `CLAUDE_CODE_OAUTH_TOKEN` (`claude setup-token`) y `AGENT_CONFIG_TOKEN` (token fine-grained, solo lectura de *Contents* en este repo).
+2. Agrega el secret `CLAUDE_CODE_OAUTH_TOKEN` (`claude setup-token`).
 3. Crea `.github/workflows/claude-review.yml` llamando a `crisfcodes/agent-config/.github/workflows/pr-review.yml@main` con `secrets: inherit`.
 4. Para corregir el CI con IA, crea `.github/workflows/ci-fix.yml` con `on: workflow_run` (`workflows: [CI]`, `types: [completed]`) llamando a `crisfcodes/agent-config/.github/workflows/ci-fix.yml@main` con `secrets: inherit`.
 5. Para decidir las actualizaciones mayores, llama a `crisfcodes/agent-config/.github/workflows/dependency-review.yml@main` con `secrets: inherit` desde un workflow con `on: schedule`.
