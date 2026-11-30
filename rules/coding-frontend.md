@@ -24,6 +24,8 @@ This file defines how TypeScript and React code is written, so that frontend cod
 - Ensure exported code whose contract is not clear from its name and types has a JSDoc comment.
 - Ensure null and undefined are handled with `?.`, `??` or type guards.
 - Ensure data that must not change is typed as read-only (`readonly` fields, `ReadonlyArray`, `Readonly<T>`).
+- Ensure exported objects that must match a framework contract use `satisfies`.
+- Ensure `null` means an explicit absence of value in local state and API responses, and `undefined` means an optional or omitted field.
 - Ensure components are small, reusable function components.
 - Ensure component names are simple nouns that state what the component shows.
 - Ensure list components end in `List` and their item components in `Item`, sharing the same subject (`UserList`, `UserItem`).
@@ -48,6 +50,8 @@ This file defines how TypeScript and React code is written, so that frontend cod
 - Prefer one-word component names (`Card`, `Avatar`) over longer ones, so that they are easy to read.
 - Prefer simple conditional rendering (`&&`, early return, extracted component) over complex logic inside JSX.
 - Prefer native syntax (`?.`, `??`, `structuredClone()`) over utility-library helpers.
+- Prefer the generic array types (`Array<T>`, `ReadonlyArray<T>`) over `T[]`, so that union types read without precedence mistakes.
+- Prefer named exports over default exports.
 
 ## Restrictions and Prohibitions
 - Do not use `any`; use a precise type, a generic or `unknown` with narrowing.
@@ -61,6 +65,7 @@ This file defines how TypeScript and React code is written, so that frontend cod
 - Do not use `useEffect` for derived state or data computable during render; compute it during render.
 - Do not write effects that depend on the run order of other effects; merge them into one effect or one custom hook.
 - Do not import whole modules (`import * as`); import only the members you use.
+- Do not mix `null` and `undefined` for the same meaning within one API.
 - Do not disable type or lint checks inline (`@ts-ignore`, `eslint-disable`); fix the cause.
 
 ## Exceptions
@@ -70,4 +75,5 @@ This file defines how TypeScript and React code is written, so that frontend cod
 - React components: a PascalCase noun applies instead of verb + subject.
 - List, item, component part and list state components: two words apply instead of one.
 - Library type augmentation that needs declaration merging: `interface` may be used.
+- Framework contracts that require a default export (pages, config files, stories): a default export applies.
 - Generator functions and function overloads: the `function` keyword applies, because arrow functions cannot express them.
