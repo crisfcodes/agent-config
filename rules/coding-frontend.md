@@ -34,7 +34,8 @@ This file defines how TypeScript and React code is written, so that frontend cod
 - Ensure component props types are named `{Component}Props` (`CardProps`).
 - Ensure a component body follows this order: hook calls, derived values (including `useMemo`), event handlers (including `useCallback`), effects, render (`return`).
 - Ensure custom hooks stay in the hook calls block even when they run effects internally, so that the effects block holds only direct `useEffect` and `useLayoutEffect` calls.
-- Ensure components and callbacks are named functions, so they appear by name in stack traces and DevTools.
+- Ensure functions, components and hooks are defined as arrow functions assigned to a `const`, with an explicit return type (`const Card = (props: CardProps): ReactElement => {}`, `const useBounds = (element: Element): Bounds => {}`), so that definitions are consistent across the code.
+- Ensure components and callbacks are assigned to a named constant, so they appear by name in stack traces and DevTools.
 - Ensure the variable that receives a hook's result carries the hook's name without the `use` prefix (`useBounds()` → `bounds`, `useCartTotal()` → `cartTotal`), so that the variable states what the hook returns.
 - Ensure event props are named `on` + verb (`onSelect`).
 - Ensure event handler callbacks are named `handle` + verb + subject (`handleOpenSettings`, `handleSubmitForm`), so that handlers are distinct from plain action functions.
@@ -54,6 +55,7 @@ This file defines how TypeScript and React code is written, so that frontend cod
 - Do not declare types with `interface`; use `type`.
 - Do not repeat types in JSDoc (`@param {string}`), because TypeScript already declares them.
 - Do not write class components; use function components.
+- Do not define functions with the `function` keyword; use an arrow function assigned to a `const`.
 - Do not use several boolean props for visual variants; use one `variant` prop.
 - Do not use array indexes or random values as list keys; use a stable id from the data.
 - Do not use `useEffect` for derived state or data computable during render; compute it during render.
@@ -68,3 +70,4 @@ This file defines how TypeScript and React code is written, so that frontend cod
 - React components: a PascalCase noun applies instead of verb + subject.
 - List, item, component part and list state components: two words apply instead of one.
 - Library type augmentation that needs declaration merging: `interface` may be used.
+- Generator functions and function overloads: the `function` keyword applies, because arrow functions cannot express them.
