@@ -1,0 +1,92 @@
+name: Claude CI fix
+
+on:
+  workflow_call:
+    secrets:
+      CLAUDE_CODE_OAUTH_TOKEN:
+        required: true
+      AGENT_CONFIG_TOKEN:
+        required: true
+
+jobs:
+  fix:
+    if: >-
+      github.event.workflow_run.conclusion == 'failure'
+      && github.event.workflow_run.event == 'pull_request'
+      && github.event.workflow_run.head_repository.full_name == github.repository
+      && github.event.workflow_run.pull_requests[0].number
+      && github.event.workflow_run.actor.login != 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: write
+      pull-requests: write
+      issues: write
+      actions: read
+      id-token: write
+    env:
+      PR_NUMBER: ${{ github.event.workflow_run.pull_requests[0].number }}
+      BRANCH: ${{ github.event.workflow_run.head_branch }}
+      RUN_ID: ${{ github.event.workflow_run.id }}
+      RUN_URL: ${{ github.event.workflow_run.html_url }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.workflow_run.head_branch }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Limit attempts
+        id: attempts
+        run: |
+          count="$(git log --oneline "origin/${{ github.event.repository.default_branch }}..HEAD" --grep '^fix(ci):' | wc -l)"
+          echo "count=$count" >> "$GITHUB_OUTPUT"
+          if [ "$count" -ge 2 ]; then
+            gh pr comment "$PR_NUMBER" --repo "${{ github.repository }}" --body "CI still fails after 2 automatic fix attempts ($RUN_URL). It needs a human, or a comment mentioning \`@claude\` with more context."
+          fi
+
+      - name: Checkout global conventions
+        if: steps.attempts.outputs.count < 2
+        uses: actions/checkout@v7
+        with:
+          repository: crisfcodes/agent-config
+          token: ${{ secrets.AGENT_CONFIG_TOKEN }}
+          path: .agent-config
+
+      - name: Install global conventions
+        if: steps.attempts.outputs.count < 2
+        run: mv .agent-config "$HOME/.agents" && "$HOME/.agents/install.sh"
+
+      - if: steps.attempts.outputs.count < 2 && hashFiles('pnpm-lock.yaml') != ''
+        uses: pnpm/action-setup@v6
+
+      - if: steps.attempts.outputs.count < 2 && hashFiles('.nvmrc') != ''
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+
+      - if: steps.attempts.outputs.count < 2 && hashFiles('pnpm-lock.yaml') != ''
+        run: pnpm install --frozen-lockfile
+
+      - if: steps.attempts.outputs.count < 2
+        uses: anthropics/claude-code-action@v1
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          allowed_bots: claude
+          prompt: |
+            REPO: ${{ github.repository }}
+            PR NUMBER: ${{ env.PR_NUMBER }}
+            BRANCH: ${{ env.BRANCH }}
+            FAILED RUN: ${{ env.RUN_URL }}
+
+            The CI run above failed on this pull request. The PR branch is checked out in the working directory.
+
+            1. Read the failed logs with gh run view ${{ env.RUN_ID }} --log-failed and find the root cause.
+            2. If the cause can be fixed in this repository's code or config, make the smallest change that fixes it and follows the global conventions (~/.agents/AGENTS.md and the rules it lists) and the project conventions (AGENTS.md or CLAUDE.md).
+            3. Run the failing check locally to confirm the fix.
+            4. Commit with a Conventional Commit subject that starts with `fix(ci):`, without AI attribution, and push to ${{ env.BRANCH }}.
+            5. In both cases, post one PR comment with gh pr comment: the failing check, the root cause in one sentence, and what you changed or what a human must do.
+            6. If it cannot be fixed safely in code (for example a dependency version the toolchain does not support, a flaky external service or a missing secret), change nothing.
+          claude_args: |
+            --allowedTools "Read,Edit,Write,Grep,Glob,Bash(pnpm:*),Bash(npx:*),Bash(git:*),Bash(gh run view:*),Bash(gh pr view:*),Bash(gh pr comment:*)"

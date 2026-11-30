@@ -1,0 +1,76 @@
+name: Claude dependency review
+
+on:
+  workflow_call:
+    secrets:
+      CLAUDE_CODE_OAUTH_TOKEN:
+        required: true
+      AGENT_CONFIG_TOKEN:
+        required: true
+
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: write
+      pull-requests: write
+      issues: write
+      actions: read
+      id-token: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Find undecided dependency updates
+        id: pending
+        run: |
+          prs="$(gh pr list --repo "${{ github.repository }}" --state open --author app/dependabot --json number,autoMergeRequest,labels \
+            --jq '[.[] | select(.autoMergeRequest == null) | select([.labels[].name] | index("needs-human") | not) | .number] | join(" ")')"
+          echo "Pending: ${prs:-none}"
+          echo "prs=$prs" >> "$GITHUB_OUTPUT"
+
+      - if: steps.pending.outputs.prs != ''
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Checkout global conventions
+        if: steps.pending.outputs.prs != ''
+        uses: actions/checkout@v7
+        with:
+          repository: crisfcodes/agent-config
+          token: ${{ secrets.AGENT_CONFIG_TOKEN }}
+          path: .agent-config
+
+      - name: Install global conventions
+        if: steps.pending.outputs.prs != ''
+        run: mv .agent-config "$HOME/.agents" && "$HOME/.agents/install.sh"
+
+      - if: steps.pending.outputs.prs != '' && hashFiles('pnpm-lock.yaml') != ''
+        uses: pnpm/action-setup@v6
+
+      - if: steps.pending.outputs.prs != '' && hashFiles('.nvmrc') != ''
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+
+      - if: steps.pending.outputs.prs != ''
+        uses: anthropics/claude-code-action@v1
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          prompt: |
+            REPO: ${{ github.repository }}
+            DEPENDENCY PULL REQUESTS: ${{ steps.pending.outputs.prs }}
+            OWNER: ${{ github.repository_owner }}
+
+            These Dependabot pull requests hold major updates that were not merged automatically. Decide each one:
+            1. Read the pull request with gh pr view and gh pr diff, including the release notes and changelog Dependabot links, and fetch them when they are only linked.
+            2. Find every place this repository uses the dependency, and list the breaking changes that affect that usage.
+            3. No breaking change affects this repository: run gh pr merge <number> --auto --squash, then post one comment with the breaking changes you checked and why none applies.
+            4. A breaking change affects it and the migration is small and mechanical: check out the branch, migrate the code following the global conventions (~/.agents/AGENTS.md and the rules it lists) and the project conventions, run the project's validation, commit with a Conventional Commit subject and no AI attribution, push, then enable auto-merge and comment what you migrated.
+            5. Anything else (behavior or product changes, unclear release notes, a migration that is not mechanical, a failing validation you cannot fix): run gh pr edit <number> --add-label needs-human --add-reviewer <OWNER>, and comment the risk and what a human must decide.
+            The required checks still gate the merge, so auto-merge never lands a failing update.
+          claude_args: |
+            --model claude-sonnet-5-5
+            --allowedTools "Read,Edit,Write,Grep,Glob,WebFetch,Bash(pnpm:*),Bash(npx:*),Bash(git:*),Bash(gh pr view:*),Bash(gh pr diff:*),Bash(gh pr checks:*),Bash(gh pr checkout:*),Bash(gh pr comment:*),Bash(gh pr merge:*),Bash(gh pr edit:*)"

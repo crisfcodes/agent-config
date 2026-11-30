@@ -1,0 +1,60 @@
+---
+paths:
+  - "**/*.{ts,tsx,js,jsx,mjs}"
+  - "**/*.astro"
+---
+# Coding: Frontend
+
+## Purpose
+This file defines how TypeScript and React code is written, so that frontend code is strictly typed, predictable and easy to read.
+
+## Scope
+- Applies to frontend source code (TypeScript, React), regardless of framework or state library.
+- Excludes rules shared with the backend: see `coding.md`.
+- Excludes component architecture and layer rules: see `architecture.md`.
+
+## Mandatory Rules
+
+### TypeScript and React
+- Ensure code compiles under TypeScript `strict` mode, including `strictNullChecks`.
+- Ensure every value has a strict, explicit type, including function return types, props and API responses.
+- Ensure types are declared with `type` aliases.
+- Ensure imports with only types use `import type` (`import type { X }`).
+- Ensure imports that mix types and values from one module use inline `type` (`import { type X, y }`).
+- Ensure exported code whose contract is not clear from its name and types has a JSDoc comment.
+- Ensure null and undefined are handled with `?.`, `??` or type guards.
+- Ensure data that must not change is typed as read-only (`readonly` fields, `ReadonlyArray`, `Readonly<T>`).
+- Ensure components are small, reusable function components.
+- Ensure component props are wrapped in `Readonly` (`type SomeComponentProps = Readonly<ComponentProps>`).
+- Ensure a component body follows this order: hook calls, derived values (including `useMemo`), event handlers (including `useCallback`), effects, render (`return`).
+- Ensure custom hooks stay in the hook calls block even when they run effects internally, so that the effects block holds only direct `useEffect` and `useLayoutEffect` calls.
+- Ensure components and callbacks are named functions, so they appear by name in stack traces and DevTools.
+- Ensure the variable that receives a hook's result carries the hook's name without the `use` prefix (`useBounds()` → `bounds`, `useCartTotal()` → `cartTotal`), so that the variable states what the hook returns.
+- Ensure event handler callbacks are named `handle` + verb + subject (`handleOpenSettings`, `handleSubmitForm`), so that handlers are distinct from plain action functions.
+- Ensure list items use stable, unique keys from the data.
+
+## Recommended Rules
+- Prefer utility types (`Partial`, `Pick`, `Omit`, `Readonly`, `Record`) over redefining similar types.
+- Prefer type guards or the project's schema validation over assumptions when narrowing `unknown` data.
+- Prefer flat state over deeply nested state, so that updates stay simple and immutable.
+- Prefer simple conditional rendering (`&&`, early return, extracted component) over complex logic inside JSX.
+- Prefer native syntax (`?.`, `??`, `structuredClone()`) over utility-library helpers.
+
+## Restrictions and Prohibitions
+- Do not use `any`; use a precise type, a generic or `unknown` with narrowing.
+- Do not cast with `as` or the non-null `!`; type the value strictly or narrow it with a type guard.
+- Do not declare types with `interface`; use `type`.
+- Do not repeat types in JSDoc (`@param {string}`), because TypeScript already declares them.
+- Do not write class components; use function components.
+- Do not use array indexes or random values as list keys; use a stable id from the data.
+- Do not use `useEffect` for derived state or data computable during render; compute it during render.
+- Do not write effects that depend on the run order of other effects; merge them into one effect or one custom hook.
+- Do not import whole modules (`import * as`); import only the members you use.
+- Do not disable type or lint checks inline (`@ts-ignore`, `eslint-disable`); fix the cause.
+
+## Exceptions
+- Hook that takes a derived value as argument: it is called right after that value.
+- `as const`: may be used, because it narrows a literal instead of casting it.
+- Test files that pass invalid input on purpose: `@ts-expect-error` with a reason applies.
+- React components: a PascalCase noun applies instead of verb + subject.
+- Library type augmentation that needs declaration merging: `interface` may be used.

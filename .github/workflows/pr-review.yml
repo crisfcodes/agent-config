@@ -1,0 +1,147 @@
+name: Claude PR review
+
+on:
+  workflow_call:
+    secrets:
+      CLAUDE_CODE_OAUTH_TOKEN:
+        required: false
+      AGENT_CONFIG_TOKEN:
+        required: false
+
+jobs:
+  review:
+    if: github.event.pull_request.draft == false && github.event.pull_request.user.login != 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      pull-requests: write
+      id-token: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      PR_NUMBER: ${{ github.event.pull_request.number }}
+      REPO: ${{ github.repository }}
+    steps:
+      - name: Reuse an earlier review of the same changes
+        id: cache
+        run: |
+          hash="$(gh pr diff "$PR_NUMBER" --repo "$REPO" | sha256sum | cut -c1-16)"
+          echo "hash=$hash" >> "$GITHUB_OUTPUT"
+          if gh api "repos/$REPO/issues/$PR_NUMBER/comments" --paginate --jq '.[] | select(.user.login == "github-actions[bot]") | .body' | grep -q "review-clean:$hash"; then
+            echo "reuse=true" >> "$GITHUB_OUTPUT"
+          fi
+          size="$(gh api "repos/$REPO/pulls/$PR_NUMBER/files" --paginate \
+            --jq '.[] | select(.filename | test("(^|/)(pnpm-lock\\.yaml|package-lock\\.json|yarn\\.lock)$|\\.svg$") | not) | .additions + .deletions' \
+            | awk '{ total += $1 } END { print total + 0 }')"
+          echo "size=$size" >> "$GITHUB_OUTPUT"
+
+      - if: steps.cache.outputs.reuse != 'true'
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 1
+
+      - name: Checkout global conventions
+        if: steps.cache.outputs.reuse != 'true'
+        uses: actions/checkout@v7
+        with:
+          repository: crisfcodes/agent-config
+          token: ${{ secrets.AGENT_CONFIG_TOKEN }}
+          path: .agent-config
+
+      - name: Install global conventions
+        if: steps.cache.outputs.reuse != 'true'
+        run: mv .agent-config "$HOME/.agents" && "$HOME/.agents/install.sh"
+
+      - if: steps.cache.outputs.reuse != 'true'
+        uses: anthropics/claude-code-action@v1
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          allowed_bots: claude
+          track_progress: true
+          prompt: |
+            REPO: ${{ github.repository }}
+            PR NUMBER: ${{ github.event.pull_request.number }}
+            CHANGED LINES (without lockfiles and SVG): ${{ steps.cache.outputs.size }}
+
+            Review this pull request. The PR branch is checked out in the working directory.
+
+            First, if the PR description is empty or still has unfilled template sections, write it with gh pr edit --body, following .github/pull_request_template.md when it exists, otherwise ~/.agents/templates/pull_request_template.md, deleting sections that do not apply, based on the diff and the commits. Write it for a human reader, in plain language, without AI attribution.
+            If the PR title does not follow the message rules of the `commit` skill (Conventional Commits, lowercase, imperative, at most 50 characters, no trailing period), rewrite it with gh pr edit --title, because it becomes the squash commit subject.
+
+            Report only problems that cause a defect or break a convention:
+            - Correctness bugs, unhandled edge cases and regressions.
+            - Violations of the global conventions (~/.agents/AGENTS.md and the rules it lists) and the project conventions (AGENTS.md or CLAUDE.md, .claude/rules).
+            - New or changed behavior without a test.
+            - Accessibility, security and performance problems.
+            - A pull request that mixes unrelated changes (for example a feature plus an unrelated refactor), which breaks the atomic pull request convention. Name the parts to split into separate pull requests. Size alone is not a problem.
+
+            Read every changed file in full before commenting, so that the rules matching its path are loaded. Do not read lockfiles or generated files.
+            Post each problem as an inline comment on the affected line with mcp__github_inline_comment__create_inline_comment (confirmed: true), stating the problem, a concrete failure scenario and the fix.
+            Post one top-level summary with gh pr comment, listing problems by severity, or stating that none were found.
+            Do not comment on formatting or lint issues that Prettier and ESLint already enforce, or on code outside the diff.
+            Read the existing PR comments first: a problem the repository owner already answered with a reason counts as accepted, so do not report it again.
+
+            Finally, write the verdict to the file .review-verdict in the working directory: exactly `blocking` if any reported problem is a bug, a security problem or a convention violation that is not accepted, otherwise exactly `clean`.
+          claude_args: |
+            --model claude-sonnet-5-5
+            --max-turns 30
+            --allowedTools "Read,Grep,Glob,Write,mcp__github_inline_comment__create_inline_comment,Bash(gh pr comment:*),Bash(gh pr edit:*),Bash(gh pr diff:*),Bash(gh pr view:*)"
+
+      - name: Check review verdict
+        env:
+          WORKFLOW_REF: ${{ github.workflow_ref }}
+          OVERRIDE: ${{ contains(github.event.pull_request.labels.*.name, 'review-override') }}
+          REUSE: ${{ steps.cache.outputs.reuse }}
+        run: |
+          verdict="$(cat .review-verdict 2>/dev/null || echo missing)"
+          [ "$REUSE" = "true" ] && verdict="reused"
+          workflow="$(echo "$WORKFLOW_REF" | sed -E 's#^[^/]+/[^/]+/##; s#@.*$##')"
+          case "$verdict" in
+            reused)
+              verdict="clean"
+              title="Passed, reused"
+              detail="These changes are identical to ones Claude already approved, for example after a branch update without conflicts, so they were not reviewed again." ;;
+            clean)
+              title="Passed"
+              detail="Claude found no blocking problems." ;;
+            blocking)
+              title="Blocking problems found"
+              detail="Claude left inline comments and a summary comment on the pull request. Fix each problem, or answer it with a reason so the next run accepts it." ;;
+            *)
+              if gh pr diff "$PR_NUMBER" --repo "$REPO" --name-only | grep -qx "$workflow"; then
+                if [ "$OVERRIDE" = "true" ]; then
+                  verdict="clean"
+                  title="Accepted by the owner"
+                  detail="This pull request changes ${workflow}, which Claude cannot review, and the owner accepted it with the \`review-override\` label."
+                else
+                  title="Claude did not run: this pull request changes ${workflow}"
+                  detail="As a security check, the Claude action only runs when the workflow that calls it matches the default branch. Check the workflow change yourself, then add the \`review-override\` label."
+                fi
+              else
+                title="Claude did not finish"
+                detail="Open the Claude step log for the error, then re-run this job."
+              fi ;;
+          esac
+          if [ "$verdict" = "clean" ]; then
+            printf '## ✅ Claude review: %s\n\n%s Nothing to do.\n' "$title" "$detail" >> "$GITHUB_STEP_SUMMARY"
+          else
+            printf '## ❌ Claude review: %s\n\n**What to do:** %s\n' "$title" "$detail" >> "$GITHUB_STEP_SUMMARY"
+          fi
+          if [ "$verdict" != "clean" ]; then
+            echo "::error title=${title}::${detail}"
+            exit 1
+          fi
+
+      - name: Remember the approved changes
+        if: steps.cache.outputs.reuse != 'true'
+        env:
+          HASH: ${{ steps.cache.outputs.hash }}
+        run: |
+          body="Claude review passed for these changes. <!-- review-clean:$HASH -->"
+          id="$(gh api "repos/$REPO/issues/$PR_NUMBER/comments" --paginate \
+            --jq '[.[] | select(.user.login == "github-actions[bot]") | select(.body | contains("review-clean:"))][0].id // empty')"
+          if [ -n "$id" ]; then
+            gh api -X PATCH "repos/$REPO/issues/comments/$id" -f body="$body" > /dev/null
+          else
+            gh pr comment "$PR_NUMBER" --repo "$REPO" --body "$body"
+          fi

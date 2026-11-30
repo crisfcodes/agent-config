@@ -1,0 +1,53 @@
+name: Sync agent conventions
+
+on:
+  workflow_call:
+    secrets:
+      AGENT_CONFIG_TOKEN:
+        required: true
+      BRANCH_UPDATE_TOKEN:
+        required: true
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    env:
+      GH_TOKEN: ${{ secrets.BRANCH_UPDATE_TOKEN }}
+      BRANCH: chore/sync-agent-conventions
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          token: ${{ secrets.BRANCH_UPDATE_TOKEN }}
+
+      - name: Checkout global conventions
+        uses: actions/checkout@v7
+        with:
+          repository: crisfcodes/agent-config
+          token: ${{ secrets.AGENT_CONFIG_TOKEN }}
+          path: .agent-config
+          persist-credentials: false
+
+      - name: Sync adopted conventions
+        run: .agent-config/scripts/sync-project.sh . && rm -rf .agent-config
+
+      - name: Open or update the sync pull request
+        run: |
+          if [ -z "$(git status --porcelain)" ]; then
+            echo "Conventions are already in sync." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c "$BRANCH"
+          git add -A -- AGENTS.md .agents .github/pull_request_template.md
+          git commit -m "docs: sync agent conventions" -m "Brings the shared rules, skills and team block up to date with crisfcodes/agent-config."
+          git push --force origin "$BRANCH"
+          if ! gh pr view "$BRANCH" --json state -q .state 2>/dev/null | grep -q OPEN; then
+            gh pr create --head "$BRANCH" --title "docs: sync agent conventions" \
+              --body "Automatic update of the shared agent conventions from crisfcodes/agent-config."
+          fi
+          gh pr merge "$BRANCH" --auto --squash
+          echo "Sync pull request opened or updated with auto-merge." >> "$GITHUB_STEP_SUMMARY"
