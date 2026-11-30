@@ -48,6 +48,8 @@ This file defines the principles, anatomy and data of tests in any stack, so tha
 - Prefer tags (`#sanity`, `#cold`, JUnit `@Tag`) when a suite needs subsets for different moments (save, commit, pull request).
 - Prefer the red, green, refactor cycle, starting with the simplest code that passes the test.
 - Prefer short, simple tests over long multi-step ones.
+- Prefer fast unit tests over end-to-end tests for logic, so that end-to-end tests stay focused on user journeys.
+- Prefer happy-path user journeys as the default end-to-end coverage.
 - Prefer a small helper or fixture over repeated setup.
 
 ## Restrictions and Prohibitions
@@ -58,6 +60,8 @@ This file defines the principles, anatomy and data of tests in any stack, so tha
 - Do not assign to global objects (`window.alert = vi.fn()`); use a spy and restore it after each test, because the change leaks into other tests.
 - Do not use `try`/`catch` to assert an error; use the dedicated error assertion.
 - Do not use placeholder data (`foo`, `bar`, `test123`); use realistic values.
+- Do not write tests for what the type system already guarantees.
+- Do not add test-only branches to production code (routes, query parameters, environment values); keep that setup in the test harness (helpers, fixtures, seed helpers).
 - Do not share one data object across tests; call its builder in each test, because a change in one test leaks into the others.
 - Do not keep mutable state in suite-level variables; create it inside each test, so that tests run in any order and a failure is easy to debug.
 - Do not write several near-identical tests; use a parameterized test.
@@ -68,3 +72,4 @@ This file defines the principles, anatomy and data of tests in any stack, so tha
 - Expected values in assertions: literals apply instead of the named constants that `coding.md` requires.
 - Parameterized tests: the expected value comes from the case table.
 - Mock functions: a suite-level declaration applies, when `beforeEach` clears it and sets its values.
+- Edge cases that cannot be reproduced credibly at a lower level (accessibility audits in a real browser): end-to-end coverage applies.
