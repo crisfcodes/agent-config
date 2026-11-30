@@ -60,7 +60,7 @@ This file defines the user interface design rules, so that every screen is consi
 - Ensure interactive components style the hover, focus, pressed and disabled states.
 
 ### Motion
-- Ensure hover and press feedback uses micro-interactions (a small movement, scale or opacity change), so that the interface responds without color jumps.
+- Ensure every change the user sees (hover, press, focus, content that appears or leaves, expand and collapse, loading, reordering, page change) uses a micro-interaction (a small movement, scale or opacity change), so that the interface responds without abrupt jumps.
 - Ensure micro-interactions last between 150 and 300ms with an ease-out curve.
 - Ensure animations change only transform and opacity, so that they do not trigger layout.
 - Ensure a project uses one animation library for all its animations.
