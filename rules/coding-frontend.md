@@ -25,6 +25,8 @@ This file defines how TypeScript and React code is written, so that frontend cod
 - Ensure null and undefined are handled with `?.`, `??` or type guards.
 - Ensure data that must not change is typed as read-only (`readonly` fields, `ReadonlyArray`, `Readonly<T>`).
 - Ensure components are small, reusable function components.
+- Ensure component names are simple nouns that state what the component shows.
+- Ensure list components end in `List` and their item components in `Item`, sharing the same subject (`UserList`, `UserItem`).
 - Ensure component props are wrapped in `Readonly` (`type SomeComponentProps = Readonly<ComponentProps>`).
 - Ensure a component body follows this order: hook calls, derived values (including `useMemo`), event handlers (including `useCallback`), effects, render (`return`).
 - Ensure custom hooks stay in the hook calls block even when they run effects internally, so that the effects block holds only direct `useEffect` and `useLayoutEffect` calls.
@@ -37,6 +39,7 @@ This file defines how TypeScript and React code is written, so that frontend cod
 - Prefer utility types (`Partial`, `Pick`, `Omit`, `Readonly`, `Record`) over redefining similar types.
 - Prefer type guards or the project's schema validation over assumptions when narrowing `unknown` data.
 - Prefer flat state over deeply nested state, so that updates stay simple and immutable.
+- Prefer one-word component names (`Card`, `Avatar`) over longer ones, so that they are easy to read.
 - Prefer simple conditional rendering (`&&`, early return, extracted component) over complex logic inside JSX.
 - Prefer native syntax (`?.`, `??`, `structuredClone()`) over utility-library helpers.
 
@@ -57,4 +60,5 @@ This file defines how TypeScript and React code is written, so that frontend cod
 - `as const`: may be used, because it narrows a literal instead of casting it.
 - Test files that pass invalid input on purpose: `@ts-expect-error` with a reason applies.
 - React components: a PascalCase noun applies instead of verb + subject.
+- List and item components: two words apply instead of one.
 - Library type augmentation that needs declaration merging: `interface` may be used.
