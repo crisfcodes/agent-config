@@ -35,6 +35,8 @@ setup_claude_hooks() {
 }
 
 setup_git_credentials() {
+  git -C "$SRC" config user.name crisfcodes
+  git -C "$SRC" config user.email 20000951+crisfcodes@users.noreply.github.com
   git -C "$SRC" config --replace-all credential.https://github.com.helper ''
   git -C "$SRC" config --add credential.https://github.com.helper '!gh auth git-credential'
 }
