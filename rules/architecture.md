@@ -26,7 +26,9 @@ This file defines the design principles, layer responsibilities and dependency r
 - Ensure components are presentational, receiving data and callbacks through props or hooks.
 - Ensure larger components are built by composing smaller ones that each do one thing, so that they are easy to test and maintain.
 - Ensure a list and its item are separate components (`UserList`, `UserItem`), so that the list only iterates and the item only renders one element.
+- Ensure the empty, loading and error states of a list are separate components.
 - Ensure business logic lives in hooks or services.
+- Ensure component logic lives in a hook named `use{Subject}` (`useUsers`), separate from what the component renders.
 - Ensure state is lifted to the closest common parent when several components need it.
 
 ### Backend
@@ -42,6 +44,7 @@ This file defines the design principles, layer responsibilities and dependency r
 - Prefer small, client-specific interfaces over large general ones (Interface Segregation).
 
 ### Frontend
+- Prefer `children` over many configuration props, so that components are composed.
 - Prefer the default folders (`components/` presentation, `hooks/` reusable logic, `services/` data access, `types/` types, `constants/` shared values) when the repository has no structure of its own.
 
 ## Restrictions and Prohibitions
