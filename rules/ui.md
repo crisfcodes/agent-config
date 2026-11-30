@@ -59,6 +59,13 @@ This file defines the user interface design rules, so that every screen is consi
 - Ensure data-driven UI handles loading, empty and error states.
 - Ensure interactive components style the hover, focus, pressed and disabled states.
 
+### Motion
+- Ensure hover and press feedback uses micro-interactions (a small movement, scale or opacity change), so that the interface responds without color jumps.
+- Ensure micro-interactions last between 150 and 300ms with an ease-out curve.
+- Ensure animations change only transform and opacity, so that they do not trigger layout.
+- Ensure a project uses one animation library for all its animations.
+- Ensure a color change between states stays in the same hue and uses a transition.
+
 ## Recommended Rules
 - Prefer role tokens over palette tokens in components, so that a theme change happens in one place.
 - Prefer the spacing steps 4, 8, 12, 16, 24, 32, 48, 64 and 96px over other multiples of 4px.
@@ -70,6 +77,8 @@ This file defines the user interface design rules, so that every screen is consi
 - Do not hardcode colors, spacing or fonts; use the project's theme tokens, variables or Tailwind config.
 - Do not style colors per theme inside components (`dark:` classes); change the role token.
 - Do not create a type style outside the type roles; add a role to the theme.
+- Do not change the color of text on hover; use a micro-interaction or an underline.
+- Do not animate layout properties (width, height, top, left, margin); animate transform and opacity.
 
 ## Exceptions
 - Border and outline widths: 1px and 2px apply instead of the 4px base unit.
