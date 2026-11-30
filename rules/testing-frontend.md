@@ -27,7 +27,7 @@ This file defines how frontend unit tests are named, organized and mocked, so th
 - Ensure timeouts are tested with fake timers.
 
 ## Recommended Rules
-- Prefer testing behavior the user sees over implementation details.
+- Prefer assertions on behavior the user sees over implementation details (CSS classes, exact request headers, incidental markup) when those details are not the contract under test.
 
 ## Restrictions and Prohibitions
 - Do not use `.spec` files; use `.test`.
