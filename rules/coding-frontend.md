@@ -27,11 +27,16 @@ This file defines how TypeScript and React code is written, so that frontend cod
 - Ensure components are small, reusable function components.
 - Ensure component names are simple nouns that state what the component shows.
 - Ensure list components end in `List` and their item components in `Item`, sharing the same subject (`UserList`, `UserItem`).
+- Ensure the parts of a component start with the parent's name (`CardHeader`, `CardFooter`).
+- Ensure the empty, loading and error states of a list are named subject + `Empty`, `Skeleton` or `Error` (`UserEmpty`, `UserSkeleton`, `UserError`).
+- Ensure each component has its own file, named after the component (`Card.tsx`).
 - Ensure component props are wrapped in `Readonly` (`type SomeComponentProps = Readonly<ComponentProps>`).
+- Ensure component props types are named `{Component}Props` (`CardProps`).
 - Ensure a component body follows this order: hook calls, derived values (including `useMemo`), event handlers (including `useCallback`), effects, render (`return`).
 - Ensure custom hooks stay in the hook calls block even when they run effects internally, so that the effects block holds only direct `useEffect` and `useLayoutEffect` calls.
 - Ensure components and callbacks are named functions, so they appear by name in stack traces and DevTools.
 - Ensure the variable that receives a hook's result carries the hook's name without the `use` prefix (`useBounds()` → `bounds`, `useCartTotal()` → `cartTotal`), so that the variable states what the hook returns.
+- Ensure event props are named `on` + verb (`onSelect`).
 - Ensure event handler callbacks are named `handle` + verb + subject (`handleOpenSettings`, `handleSubmitForm`), so that handlers are distinct from plain action functions.
 - Ensure list items use stable, unique keys from the data.
 
@@ -49,6 +54,7 @@ This file defines how TypeScript and React code is written, so that frontend cod
 - Do not declare types with `interface`; use `type`.
 - Do not repeat types in JSDoc (`@param {string}`), because TypeScript already declares them.
 - Do not write class components; use function components.
+- Do not use several boolean props for visual variants; use one `variant` prop.
 - Do not use array indexes or random values as list keys; use a stable id from the data.
 - Do not use `useEffect` for derived state or data computable during render; compute it during render.
 - Do not write effects that depend on the run order of other effects; merge them into one effect or one custom hook.
@@ -60,5 +66,5 @@ This file defines how TypeScript and React code is written, so that frontend cod
 - `as const`: may be used, because it narrows a literal instead of casting it.
 - Test files that pass invalid input on purpose: `@ts-expect-error` with a reason applies.
 - React components: a PascalCase noun applies instead of verb + subject.
-- List and item components: two words apply instead of one.
+- List, item, component part and list state components: two words apply instead of one.
 - Library type augmentation that needs declaration merging: `interface` may be used.
