@@ -32,7 +32,7 @@ This file defines the user interface design rules, so that every screen is consi
 
 ### Typography
 - Ensure a project uses one font family for headings and display text, one for body and interface text, and one monospace family for code.
-- Ensure font sizes come from the type scale of the theme, with line heights that are multiples of 4px.
+- Ensure font sizes come from the type scale of the theme, defined in `rem`, with line heights that are multiples of 4px.
 - Ensure every type role (display, h1 to h6, body large, body, body small, label, caption) sets family, size, line height, weight and letter spacing together, as one token or class.
 - Ensure heading size decreases from h1 to h6, and each level looks the same on every page.
 - Ensure display and large heading roles use a smaller size on small screens.
@@ -82,6 +82,6 @@ This file defines the user interface design rules, so that every screen is consi
 
 ## Exceptions
 - Border and outline widths: 1px and 2px apply instead of the 4px base unit.
-- Font sizes: values outside the 4px base unit apply (14px, 18px), when the line height is a multiple of 4px.
+- Font sizes: values outside the 4px base unit apply (0.875rem, 1.125rem), when the line height is a multiple of 4px.
 - Content that roles cannot express (an image with a version for each theme): theme-specific styles apply.
 - Decorative elements that must look the same in both themes: palette tokens apply.
