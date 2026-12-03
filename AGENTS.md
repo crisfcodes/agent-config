@@ -17,7 +17,7 @@ This file defines how any AI coding agent communicates, works and changes code i
 - Ensure the answer comes first, without preamble, restating of the request or closing summary.
 - Ensure replies are precise and concise.
 - Ensure reply length matches the question, so that a direct question gets a direct answer in 1 to 3 sentences.
-- Ensure tool calls are not narrated, reporting only results, decisions and blockers.
+- Ensure text between tool calls appears only to report a result, a decision or a blocker.
 - Ensure headings, tables and bold are used only when they make the reply shorter or easier to scan.
 - Ensure check results are reported as pass or fail plus only the failing lines.
 
