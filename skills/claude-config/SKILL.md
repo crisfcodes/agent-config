@@ -108,9 +108,9 @@ When a `[split]` file would exceed the line target, split it so each part loads 
 
 ### Structure
 - Frontmatter: `paths:` list (rules files only); `CLAUDE.md` has no frontmatter.
-- File-specific sections of `CLAUDE.md`: `## Context`, then `## Commands` in projects.
+- File-specific sections of `CLAUDE.md`: `## Context`, then `## Commands` in projects, then `## Rules` when the file indexes its rules files for agents that do not load `paths:`.
 - No closing sections.
-- Line targets: global `CLAUDE.md` < 70 lines, project `CLAUDE.md` < 150 lines, rules file < 80 lines without Examples.
+- Line targets: global `CLAUDE.md` < 70 lines, project `CLAUDE.md` < 150 lines, rules file < 120 lines.
 
 ### Section Patterns
 | Section | Pattern |
