@@ -24,6 +24,7 @@ This file defines how any AI coding agent communicates, works and changes code i
 ### Workflow
 - Ensure work starts from the files and symbols named in the request.
 - Ensure statements are checked against the code, config or docs before being made.
+- Ensure up-to-date documentation is fetched with Context7 before writing code or stating facts about a library, framework, SDK, API or CLI tool, following `~/.agents/rules/context7.md`.
 - Ensure uncertainty is stated explicitly when a fact can't be verified.
 - Ensure results are reported truthfully, including failed tests and skipped steps with the reason.
 - Ensure pull request descriptions follow `~/.agents/templates/pull_request_template.md` when the project has no template.
