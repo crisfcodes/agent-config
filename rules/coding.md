@@ -24,7 +24,8 @@ This file defines how code is written in any stack (names, conditions, errors an
 - Ensure function names follow verb + subject and state what the function does (`getMessages`).
 - Ensure functions use early returns to exit on invalid or trivial cases first (Fail Fast).
 - Ensure complex conditions are assigned to a named boolean variable before the `if`.
-- Ensure conditions and ternaries use the positive form (`if (isReady)`, `a === b`) instead of the negated one (`if (!isReady)`, `a !== b`), except guard clauses that return early.
+- Ensure conditions and ternaries use the positive form (`if (isReady)`, `a === b`) instead of the negated one (`if (!isReady)`, `a !== b`), except guard clauses that return early, filter predicates (`items.filter(item => item.id !== id)`) and checks with no positive form (`!Array.isArray(value)`, `!(key in object)`).
+- Ensure conditions are flat, using early returns instead of nested `if` blocks or `else`.
 - Ensure values that can be null or undefined are handled explicitly before use.
 - Ensure data is treated as immutable, creating new values instead of mutating existing ones.
 - Ensure logic repeated a third time is extracted into a shared function (DRY).
@@ -38,7 +39,6 @@ This file defines how code is written in any stack (names, conditions, errors an
 - Prefer simple, explicit code over clever code (KISS, least surprise).
 - Prefer pure functions over functions with side effects, so that code is predictable and easy to test.
 - Prefer small, single-purpose functions over large multi-purpose ones.
-- Prefer flat conditions over nested ones.
 - Prefer duplicating code once over a premature abstraction, so that the abstraction is based on two real cases (WET).
 
 ## Restrictions and Prohibitions
