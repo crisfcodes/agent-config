@@ -24,6 +24,7 @@ This file defines how code is written in any stack (names, conditions, errors an
 - Ensure function names follow verb + subject and state what the function does (`getMessages`).
 - Ensure functions use early returns to exit on invalid or trivial cases first (Fail Fast).
 - Ensure complex conditions are assigned to a named boolean variable before the `if`.
+- Ensure conditions and ternaries use the positive form (`if (isReady)`, `a === b`) instead of the negated one (`if (!isReady)`, `a !== b`), except guard clauses that return early.
 - Ensure values that can be null or undefined are handled explicitly before use.
 - Ensure data is treated as immutable, creating new values instead of mutating existing ones.
 - Ensure logic repeated a third time is extracted into a shared function (DRY).
