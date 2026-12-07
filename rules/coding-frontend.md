@@ -37,6 +37,7 @@ This file defines how TypeScript and React code is written, so that frontend cod
 - Ensure a component body follows this order: hook calls, derived values (including `useMemo`), event handlers (including `useCallback`), effects, render (`return`).
 - Ensure custom hooks stay in the hook calls block even when they run effects internally, so that the effects block holds only direct `useEffect` and `useLayoutEffect` calls.
 - Ensure functions, components and hooks are defined as arrow functions assigned to a `const`, with an explicit return type (`const Card = (props: CardProps): ReactElement => {}`, `const useBounds = (element: Element): Bounds => {}`), so that definitions are consistent across the code.
+- Ensure conditional rendering uses a ternary with an explicit `null` (`condition ? <Card /> : null`), never `condition && <Card />`, so that the empty case is explicit.
 - Ensure components and callbacks are assigned to a named constant, so they appear by name in stack traces and DevTools.
 - Ensure multi-line methods of an object literal use the method shorthand (`getUser(id: string): User {}`).
 - Ensure the variable that receives a hook's result carries the hook's name without the `use` prefix (`useBounds()` → `bounds`, `useCartTotal()` → `cartTotal`), so that the variable states what the hook returns.
@@ -49,7 +50,7 @@ This file defines how TypeScript and React code is written, so that frontend cod
 - Prefer type guards or the project's schema validation over assumptions when narrowing `unknown` data.
 - Prefer flat state over deeply nested state, so that updates stay simple and immutable.
 - Prefer one-word component names (`Card`, `Avatar`) over longer ones, so that they are easy to read.
-- Prefer simple conditional rendering (`&&`, early return, extracted component) over complex logic inside JSX.
+- Prefer simple conditional rendering (ternary with `null`, early return, extracted component) over complex logic inside JSX.
 - Prefer native syntax (`?.`, `??`, `structuredClone()`) over utility-library helpers.
 - Prefer the generic array types (`Array<T>`, `ReadonlyArray<T>`) over `T[]`, so that union types read without precedence mistakes.
 - Prefer named exports over default exports.
