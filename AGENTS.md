@@ -81,12 +81,13 @@ This file defines how any AI coding agent communicates, works and changes code i
 ## Rules
 - `~/.agents/rules/stack.md`: source files (`.ts`, `.tsx`, `.js`, `.jsx`, `.mjs`, `.astro`, `.java`) and build files (`package.json`, `pom.xml`, `build.gradle*`).
 - `~/.agents/rules/coding.md`: source files (`.ts`, `.tsx`, `.js`, `.jsx`, `.mjs`, `.astro`, `.java`).
-- `~/.agents/rules/coding-frontend.md`: frontend source files (`.ts`, `.tsx`, `.js`, `.jsx`, `.mjs`, `.astro`).
-- `~/.agents/rules/coding-backend.md`: backend source files (`.java`).
+- `~/.agents/rules/typescript.md`: frontend source files (`.ts`, `.tsx`, `.js`, `.jsx`, `.mjs`, `.astro`).
+- `~/.agents/rules/react.md`: React components and hooks (`.tsx`, `.jsx`, `use*.ts`, `use*.js`).
+- `~/.agents/rules/java.md`: backend source files (`.java`).
 - `~/.agents/rules/architecture.md`: source files (`.ts`, `.tsx`, `.js`, `.jsx`, `.mjs`, `.astro`, `.java`).
 - `~/.agents/rules/testing.md`: source and test files (`.ts`, `.tsx`, `.js`, `.jsx`, `.java`) and test configs (`vitest.config.*`, `jest.config.*`).
-- `~/.agents/rules/testing-frontend.md`: frontend source and test files (`.ts`, `.tsx`, `.js`, `.jsx`) and test configs (`vitest.config.*`, `jest.config.*`).
-- `~/.agents/rules/testing-backend.md`: backend source and test files (`.java`).
+- `~/.agents/rules/vitest.md`: frontend source and test files (`.ts`, `.tsx`, `.js`, `.jsx`) and test configs (`vitest.config.*`, `jest.config.*`).
+- `~/.agents/rules/junit.md`: backend source and test files (`.java`).
 - `~/.agents/rules/ui.md`: UI files (`.tsx`, `.jsx`, `.astro`, `.mdx`, `.css`, `.scss`).
 - `~/.agents/rules/accessibility.md`: markup and style files (`.tsx`, `.jsx`, `.astro`, `.mdx`, `.html`, `.css`, `.scss`).
 
