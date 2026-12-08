@@ -13,7 +13,7 @@ This file defines the accessibility and semantic HTML rules, so that every inter
 ## Scope
 - Applies to frontend markup, components and styles.
 - Excludes design system and layout rules: see `ui.md`.
-- Excludes accessible test queries: see `testing-frontend.md`.
+- Excludes accessible test queries: see `vitest.md`.
 
 ## Mandatory Rules
 
