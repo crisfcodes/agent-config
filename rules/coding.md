@@ -58,7 +58,7 @@ This file defines how code is written and designed in any stack (names, conditio
 - Do not leave commented-out code; delete it.
 - Do not leave `TODO`, `FIXME` or `XXX` markers in production code; fix the issue or track it in a ticket.
 - Do not leave debug output (`console.log`, `System.out`); use the project logger.
-- Do not edit generated files (generated clients, lockfiles); change their source and regenerate them.
+- Do not add test-only branches to production code (routes, query parameters, environment values); keep that setup in the test harness (helpers, fixtures, seed helpers).
 - Do not create circular dependencies between modules; extract the shared part into its own module.
 - Do not add abstractions or extension points for hypothetical needs (YAGNI); build what the task requires.
 
