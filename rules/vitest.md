@@ -3,7 +3,7 @@ paths:
   - "**/*.{ts,tsx,js,jsx}"
   - "**/{vitest,jest}.config.*"
 ---
-# Testing: Frontend
+# Vitest
 
 ## Purpose
 This file defines how frontend unit tests are named, organized and mocked, so that their data flow is easy to follow.
@@ -11,7 +11,7 @@ This file defines how frontend unit tests are named, organized and mocked, so th
 ## Scope
 - Applies to frontend unit tests (Vitest/Jest + Testing Library).
 - Excludes principles, anatomy and test data: see `testing.md`.
-- Excludes backend tests: see `testing-backend.md`.
+- Excludes backend tests: see `junit.md`.
 
 ## Mandatory Rules
 - Ensure test files are named `.test.ts` or `.test.tsx`.
