@@ -12,7 +12,6 @@ This file defines how TypeScript code is written and which language stack fronte
 - Applies to TypeScript and JavaScript source code, regardless of framework or runtime.
 - Excludes rules shared with every language: see `coding.md`.
 - Excludes component and hook rules: see `react.md`.
-- Excludes layer rules: see `architecture.md`.
 
 ## Mandatory Rules
 - Ensure frontend code uses TypeScript.
