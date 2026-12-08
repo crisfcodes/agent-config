@@ -10,7 +10,6 @@ This file defines how Java backend code is written and layered, so that backend 
 ## Scope
 - Applies to backend source code (Java), regardless of framework.
 - Excludes rules shared with every language: see `coding.md`.
-- Excludes layer rules that are not specific to Java: see `architecture.md`.
 - Excludes backend tests: see `junit.md`.
 
 ## Mandatory Rules
