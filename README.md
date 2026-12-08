@@ -1,6 +1,6 @@
 # agent-config
 
-My global conventions for any AI agent. Agents do not read this README.
+Global conventions for any AI agent. Agents do not read this README.
 
 ## Contents
 
@@ -20,7 +20,7 @@ My global conventions for any AI agent. Agents do not read this README.
 
 ## How it works
 
-1. You edit a rule, a skill or `AGENTS.md`, by hand or by asking Claude (Claude uses the `claude-config` skill).
+1. The owner edits a rule, a skill or `AGENTS.md`, by hand or by asking Claude (Claude uses the `claude-config` skill).
 2. When Claude's response ends, `hooks/sync.sh` makes one commit per changed rule or skill and pushes.
 3. When a Claude session starts on any machine, `hooks/sync.sh` pulls, so every machine uses the latest version.
 4. In repos where PR review is enabled, each PR is reviewed against the `main` version of this repo.
@@ -34,13 +34,13 @@ My global conventions for any AI agent. Agents do not read this README.
 | PR review in other repos | AI (Claude, with `pr-review.yml`). Comments and fails the check if it finds bugs, security problems or convention violations that the owner has not accepted |
 | Writing the PR description and fixing the PR title | AI (Claude, inside `pr-review.yml`), if the description is empty or the title does not follow Conventional Commits, following the project's `.github/pull_request_template.md` or, if none exists, `templates/pull_request_template.md` |
 | Fixing a failing CI on a PR | AI (Claude, with `ci-fix.yml`). If it cannot fix it in code, it comments the cause. It does not run on Dependabot PRs, which do not receive secrets |
-| Deciding major dependency updates | AI (Claude, with `dependency-review.yml`): merges if no breaking change affects the repo, migrates if the change is mechanical, otherwise labels `needs-human` and asks for your review |
+| Deciding major dependency updates | AI (Claude, with `dependency-review.yml`): merges if no breaking change affects the repo, migrates if the change is mechanical, otherwise labels `needs-human` and asks the owner for review |
 | Implementing issues or changes requested in PRs | AI (Claude, with `agent.yml`), when the owner writes `@claude` in an issue, comment or review |
-| Commits in other repos | AI (`commit` skill), only when asked and after your confirmation |
-| Editing rules and skills | You, or the AI when you ask it |
-| Adding a new rule to the `AGENTS.md` index | You, or the AI when you ask it |
-| Enabling PR review in a new repo | You (see below) |
-| Responding to review comments | You |
+| Commits in other repos | AI (`commit` skill), only when asked and after the owner confirms |
+| Editing rules and skills | The owner, or the AI when the owner asks for it |
+| Adding a new rule to the `AGENTS.md` index | The owner, or the AI when the owner asks for it |
+| Enabling PR review in a new repo | The owner (see below) |
+| Responding to review comments | The owner |
 
 ### Validations
 
@@ -65,7 +65,7 @@ Requires `jq` and being logged in to `gh` with the repo owner's account.
 ## Change a rule
 
 Edit here (or from `~/.claude`, which points here); the commit and push happen automatically when Claude's response ends. PR reviews use the new version from that moment on.
-If you add a file in `rules/`, also add it to the `AGENTS.md` index.
+When a file is added to `rules/`, it is also added to the `AGENTS.md` index.
 Only technology files (`react.md`, `java.md`, `vitest.md`…) may name concrete frameworks or libraries; topic files and the `team` block may not.
 
 ## Use another agent
