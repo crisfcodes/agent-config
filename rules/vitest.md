@@ -9,7 +9,7 @@ paths:
 This file defines how frontend unit tests are named, organized and mocked, so that their data flow is easy to follow.
 
 ## Scope
-- Applies to frontend unit tests (Vitest/Jest + Testing Library).
+- Applies to frontend unit tests (Vitest or Jest, with Testing Library).
 - Excludes principles, anatomy and test data: see `testing.md`.
 - Excludes backend tests: see `junit.md`.
 
