@@ -51,6 +51,7 @@ This file defines how any AI coding agent communicates, works and changes code i
 ### Team Code
 
 - Ensure code, comments and commit messages are in English, without comments unless the reason cannot be expressed through names or structure.
+- Ensure documentation (READMEs, docs, rules) is in English and avoids first-person pronouns (`I`, `we`, `my`, `our`): describe the subject in third person and write steps in the imperative.
 - Ensure each change is the minimal one that solves the request, following the repository's existing style, structure and tooling.
 - Ensure each matching file in Rules is read before a file is created, changed or reviewed, unless it is already loaded.
 - Do not read generated, vendored or lock files (`node_modules`, `dist`, `build`, `target`, lockfiles); read the source instead.
