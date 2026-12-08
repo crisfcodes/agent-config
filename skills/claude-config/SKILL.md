@@ -62,7 +62,9 @@ The format comes from the `writing-standard` skill. This skill adds only what is
 | Instruction | Location |
 |---|---|
 | Applies to every task | `CLAUDE.md` |
-| Applies only to certain files | `rules/<file>.md` with `paths:` |
+| Applies only to one technology (`react`, `java`) | `rules/<technology>.md` with that technology's `paths:` |
+| Applies to every technology, about one topic (`testing`, `coding`) | `rules/<topic>.md` with the `paths:` of all technologies |
+| Applies only to one folder of a project | `AGENTS.md` or `CLAUDE.md` inside that folder (projects only) |
 | Multi-step procedure (create ticket, deploy, review) | `skills/<name>/SKILL.md` |
 | Specialized task in isolated context | `agents/<name>.md` |
 | Must be enforced, not just suggested | `settings.json` (permissions, hooks) |
@@ -73,36 +75,37 @@ Every file in `rules/` has `paths:`. Anything that must always load goes in `CLA
 ## File Catalog
 
 ### Naming Convention
-- Name each rules file `<topic>.md`, where the topic is one lowercase English noun that answers "rules about what?".
-- Add `-frontend` or `-backend` only when a file is split by stack: `<topic>-frontend.md`, `<topic>-backend.md`.
+- Keep `rules/` flat: one file is either one topic or one technology, never a subfolder.
+- Name each rules file after one lowercase English noun that answers "rules about what?": a topic (`testing`) or a technology (`react`).
+- Do not add stack suffixes (`-frontend`, `-backend`) or stack subsections (`Shared`, `Frontend`, `Backend`); a rule of one technology goes in that technology's file.
 - Do not add type suffixes (`-policy`, `-standards`, `-rules`, `-guidelines`); rule strength comes from the Mandatory, Recommended and Restrictions sections.
 - Do not create a file outside this catalog; propose a new catalog entry first.
 
 ### Files
-Closed list. Create a file only when it has content. `[split]`: use `Shared`, `Frontend`, `Backend` subsections.
+Topics are a closed list; technology files are open (one per technology the team uses, such as `typescript`, `react`, `java`, `vitest`, `junit`). Create a file only when it has content.
 
 | File | Covers | Typical `paths` |
 |---|---|---|
 | `CLAUDE.md` | Always-on rules, plus Context and Commands | none (always loaded) |
-| `stack.md` [split] | Approved and prohibited technologies and versions | source files + build manifests |
-| `coding.md` [split] | Names, conditions, types, errors, comments, components | source files |
-| `architecture.md` [split] | Design principles, layers, boundaries, dependency direction | source files |
-| `testing.md` [split] | Test levels, naming, structure, test data, mocks | source files + test configs |
+| `stack.md` | Approved and prohibited technologies and versions | source files + build manifests |
+| `coding.md` | Names, conditions, types, errors, comments, components | source files |
+| `architecture.md` | Design principles, layers, boundaries, dependency direction | source files |
+| `testing.md` | Test levels, naming, structure, test data, mocks | source files + test configs |
 | `ui.md` | Design system, components, layout, UI copy | `**/*.{tsx,jsx,css,scss}` |
 | `accessibility.md` | Accessibility (WCAG 2.2 AA) and semantic HTML | `**/*.{tsx,jsx,html,css,scss}` |
-| `security.md` [split] | Auth, secrets, input validation, PII | source + config files |
-| `config.md` [split] | Config files, env vars, profiles, feature flags | `**/application*.{yml,yaml,properties}`, `**/.env*`, `**/next.config.*` |
+| `security.md` | Auth, secrets, input validation, PII | source + config files |
+| `config.md` | Config files, env vars, profiles, feature flags | `**/application*.{yml,yaml,properties}`, `**/.env*`, `**/next.config.*` |
 | `infrastructure.md` | Docker, Kubernetes, CI/CD, observability | `**/Dockerfile*`, `**/.github/workflows/**`, `**/{k8s,helm}/**` |
 | `domain.md` (project only) | Business vocabulary, entities, invariants | domain packages or folders |
+| `<technology>.md` | Language, framework or tool rules: stack choice, code, structure, tests | only that technology's files |
 
 Global rules live in `~/.claude/rules/`; project rules in `<repo>/.claude/rules/`.
 
-### Split by Stack
-When a `[split]` file would exceed the line target, split it so each part loads only with matching files:
-- `<topic>.md`: shared content, `paths` for every stack.
-- `<topic>-frontend.md`: frontend content, frontend `paths` only.
-- `<topic>-backend.md`: backend content, backend `paths` only.
-- Split files have no `Shared`/`Frontend`/`Backend` subsections, and their Scope points to each other with `Excludes`.
+### Topic and Technology Files
+- A topic file holds only what is true in every technology; its Scope points to each technology file with `Excludes`.
+- A technology file holds every rule of that technology and points to the topic files with `Excludes`.
+- Add a technology by creating `<technology>.md` with its own `paths`, and add its extensions to the `paths` of the topic files that apply.
+- Split a technology file that exceeds the line target by sub-technology (`react.md` → `react.md` + `nextjs.md`).
 
 ## Claude Additions
 
