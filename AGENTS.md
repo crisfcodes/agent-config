@@ -84,13 +84,13 @@ This file defines how any AI coding agent communicates, works and changes code i
 ## Rules
 - `~/.agents/rules/coding.md`: source files (`.ts`, `.tsx`, `.js`, `.jsx`, `.mjs`, `.astro`, `.java`).
 - `~/.agents/rules/typescript.md`: frontend source files (`.ts`, `.tsx`, `.js`, `.jsx`, `.mjs`, `.astro`).
-- `~/.agents/rules/react.md`: React components and hooks (`.tsx`, `.jsx`, `use*.ts`, `use*.js`).
+- `~/.agents/rules/react.md`: React components and hooks (`.tsx`, `.jsx`, `use*.ts`, `use*.js`), excluding test files.
 - `~/.agents/rules/java.md`: backend source files (`.java`).
 - `~/.agents/rules/testing.md`: test files (`*.test.*`, `*.spec.*`, `*Test.java`, `src/test/**`) and test configs (`vitest.config.*`, `jest.config.*`).
 - `~/.agents/rules/vitest.md`: frontend test files (`*.test.*`, `*.spec.*`) and test configs (`vitest.config.*`, `jest.config.*`).
 - `~/.agents/rules/junit.md`: backend test files (`*Test.java`, `src/test/**`).
-- `~/.agents/rules/ui.md`: UI files (`.tsx`, `.jsx`, `.astro`, `.mdx`, `.css`, `.scss`).
-- `~/.agents/rules/accessibility.md`: markup and style files (`.tsx`, `.jsx`, `.astro`, `.mdx`, `.html`, `.css`, `.scss`).
+- `~/.agents/rules/ui.md`: UI files (`.tsx`, `.jsx`, `.astro`, `.mdx`, `.css`, `.scss`), excluding test files.
+- `~/.agents/rules/accessibility.md`: markup and style files (`.tsx`, `.jsx`, `.astro`, `.mdx`, `.html`, `.css`, `.scss`), excluding test files.
 
 ## Exceptions
 - Small, clear code changes: the plan step is skipped.
