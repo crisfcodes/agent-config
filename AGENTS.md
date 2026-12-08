@@ -23,8 +23,9 @@ This file defines how any AI coding agent communicates, works and changes code i
 
 ### Workflow
 - Ensure work starts from the files and symbols named in the request.
-- Ensure statements are checked against the code, config or docs before being made.
+- Ensure statements are checked against the code, config or docs (including the installed version in the build manifest) before being made.
 - Ensure Context7 is used to fetch up-to-date documentation before writing code or stating facts about a library, framework, SDK, API or CLI tool.
+- Ensure code uses the current API of the installed version, never deprecated patterns.
 - Ensure uncertainty is stated explicitly when a fact can't be verified.
 - Ensure results are reported truthfully, including failed tests and skipped steps with the reason.
 - Ensure pull request descriptions follow `~/.agents/templates/pull_request_template.md` when the project has no template.
@@ -79,15 +80,13 @@ This file defines how any AI coding agent communicates, works and changes code i
 - Work: code (React/TypeScript frontend, Java backend), QA (Vitest) and user stories.
 
 ## Rules
-- `~/.agents/rules/stack.md`: source files (`.ts`, `.tsx`, `.js`, `.jsx`, `.mjs`, `.astro`, `.java`) and build files (`package.json`, `pom.xml`, `build.gradle*`).
 - `~/.agents/rules/coding.md`: source files (`.ts`, `.tsx`, `.js`, `.jsx`, `.mjs`, `.astro`, `.java`).
 - `~/.agents/rules/typescript.md`: frontend source files (`.ts`, `.tsx`, `.js`, `.jsx`, `.mjs`, `.astro`).
 - `~/.agents/rules/react.md`: React components and hooks (`.tsx`, `.jsx`, `use*.ts`, `use*.js`).
 - `~/.agents/rules/java.md`: backend source files (`.java`).
-- `~/.agents/rules/architecture.md`: source files (`.ts`, `.tsx`, `.js`, `.jsx`, `.mjs`, `.astro`, `.java`).
 - `~/.agents/rules/testing.md`: source and test files (`.ts`, `.tsx`, `.js`, `.jsx`, `.java`) and test configs (`vitest.config.*`, `jest.config.*`).
-- `~/.agents/rules/vitest.md`: frontend source and test files (`.ts`, `.tsx`, `.js`, `.jsx`) and test configs (`vitest.config.*`, `jest.config.*`).
-- `~/.agents/rules/junit.md`: backend source and test files (`.java`).
+- `~/.agents/rules/vitest.md`: frontend test files (`*.test.*`, `*.spec.*`) and test configs (`vitest.config.*`, `jest.config.*`).
+- `~/.agents/rules/junit.md`: backend test files (`*Test.java`, `src/test/**`).
 - `~/.agents/rules/ui.md`: UI files (`.tsx`, `.jsx`, `.astro`, `.mdx`, `.css`, `.scss`).
 - `~/.agents/rules/accessibility.md`: markup and style files (`.tsx`, `.jsx`, `.astro`, `.mdx`, `.html`, `.css`, `.scss`).
 
