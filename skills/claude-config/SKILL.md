@@ -30,14 +30,14 @@ The format comes from the `writing-standard` skill. This skill adds only what is
    - File: `CLAUDE.md` or a name from the File Catalog. Missing: audit mode (step 7).
    - Scope: `global` or `project`. Missing: `global` when the working directory is `~/.claude`, otherwise `project`.
    - Lines starting with `-` or `*`: FOCUS items. They are free text in any language; never require the user to write them in pattern form.
-   - Each FOCUS item that adds or changes a rule: rewrite it in English into the Section Pattern of the section it belongs to, choosing the section from its strength and the `Shared`/`Frontend`/`Backend` subsection from its stack; split it into several bullets when it holds several ideas.
+   - Each FOCUS item that adds or changes a rule: rewrite it in English into the Section Pattern of the section it belongs to, choosing the section from its strength and the file from its topic or technology; split it into several bullets when it holds several ideas.
 3. Validate:
    - File not in the catalog: propose the closest catalog file, or ask for its purpose and stop.
    - FOCUS item that breaks the standard (initiative-specific content, procedure, duplicate of another file): say which rule it breaks in one line; keep it unless the user removes it.
 4. Read, minimizing tokens:
    - Target file, fully, if it exists.
    - Project scope: the same-name global file, to avoid duplicating it.
-   - Project scope: only repository files that confirm facts for the file (e.g., `package.json` for `stack.md`, lint configs for `coding.md`, test configs for `testing.md`, top-level folder listing for `CLAUDE.md`).
+   - Project scope: only repository files that confirm facts for the file (e.g., `package.json` for a technology file, lint configs for `coding.md`, test configs for `testing.md`, top-level folder listing for `CLAUDE.md`).
    - Global scope: no repository scan.
    - Do not echo file contents in chat.
 5. Write the target file:
@@ -87,9 +87,7 @@ Topics are a closed list; technology files are open (one per technology the team
 | File | Covers | Typical `paths` |
 |---|---|---|
 | `CLAUDE.md` | Always-on rules, plus Context and Commands | none (always loaded) |
-| `stack.md` | Approved and prohibited technologies and versions | source files + build manifests |
 | `coding.md` | Names, conditions, types, errors, comments, components | source files |
-| `architecture.md` | Design principles, layers, boundaries, dependency direction | source files |
 | `testing.md` | Test levels, naming, structure, test data, mocks | source files + test configs |
 | `ui.md` | Design system, components, layout, UI copy | `**/*.{tsx,jsx,css,scss}` |
 | `accessibility.md` | Accessibility (WCAG 2.2 AA) and semantic HTML | `**/*.{tsx,jsx,html,css,scss}` |
