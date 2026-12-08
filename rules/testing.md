@@ -11,8 +11,8 @@ This file defines the principles, anatomy and data of tests in any stack, so tha
 
 ## Scope
 - Applies to frontend and backend tests.
-- Excludes frontend test tools and naming: see `testing-frontend.md`.
-- Excludes backend test tools and naming: see `testing-backend.md`.
+- Excludes frontend test tools and naming: see `vitest.md`.
+- Excludes backend test tools and naming: see `junit.md`.
 - Excludes production code rules: see `coding.md`.
 
 ## Mandatory Rules
