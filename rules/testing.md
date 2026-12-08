@@ -19,7 +19,6 @@ This file defines the principles, anatomy and data of tests in any stack, so tha
 ## Mandatory Rules
 
 ### Principles
-- Ensure new behavior and fixed bugs are covered by a test written and seen failing before the implementation (Test-Driven Development, TDD), so that tests are timely.
 - Ensure unit tests are fast, using fake timers or controlled responses instead of real waits.
 - Ensure unit tests are isolated, with no dependence on other tests, execution order, shared mutable state or external systems (network, real databases, file system).
 - Ensure unit tests are repeatable, controlling time, randomness, locale, environment values, paths and operating system differences.
@@ -47,7 +46,6 @@ This file defines the principles, anatomy and data of tests in any stack, so tha
 - Prefer a test double only when it checks behavior that appears or could appear in the requirements.
 - Prefer property-based testing (`fast-check`, `jqwik`) when a unit accepts many input combinations and the project already has the library.
 - Prefer tags (`#sanity`, `#cold`, JUnit `@Tag`) when a suite needs subsets for different moments (save, commit, pull request).
-- Prefer the red, green, refactor cycle, starting with the simplest code that passes the test.
 - Prefer short, simple tests over long multi-step ones.
 - Prefer fast unit tests over end-to-end tests for logic, so that end-to-end tests stay focused on user journeys.
 - Prefer happy-path user journeys as the default end-to-end coverage.
@@ -62,7 +60,6 @@ This file defines the principles, anatomy and data of tests in any stack, so tha
 - Do not use `try`/`catch` to assert an error; use the dedicated error assertion.
 - Do not use placeholder data (`foo`, `bar`, `test123`); use realistic values.
 - Do not write tests for what the type system already guarantees.
-- Do not add test-only branches to production code (routes, query parameters, environment values); keep that setup in the test harness (helpers, fixtures, seed helpers).
 - Do not share one data object across tests; call its builder in each test, because a change in one test leaks into the others.
 - Do not keep mutable state in suite-level variables; create it inside each test, so that tests run in any order and a failure is easy to debug.
 - Do not write several near-identical tests; use a parameterized test.
