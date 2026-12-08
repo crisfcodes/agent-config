@@ -13,21 +13,12 @@ paths:
 This file defines the approved technologies and how to confirm their versions, so that code uses only current APIs of the installed stack.
 
 ## Scope
-- Applies to every frontend and backend project.
+- Applies to every project, regardless of technology.
 - Excludes how code is written: see `coding.md`.
+- Excludes the language and framework of each technology: see `typescript.md`, `react.md` and `java.md`.
 
 ## Mandatory Rules
-
-### Shared
 - Ensure the installed version is confirmed in the build manifest (`package.json`, `pom.xml`, `build.gradle`) before using an API.
 
-### Frontend
-- Ensure frontend code uses React with TypeScript.
-
-### Backend
-- Ensure backend code uses Java.
-
 ## Restrictions and Prohibitions
-
-### Shared
 - Do not use deprecated patterns; use the current API for the installed version.
