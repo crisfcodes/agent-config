@@ -103,6 +103,7 @@ Global rules live in `~/.claude/rules/`; project rules in `<repo>/.claude/rules/
 - A topic file holds only what is true in every technology it covers (`coding`: all; `accessibility`: web only); its Scope points to each technology file with `Excludes`.
 - A technology file holds every rule of that technology and points to the topic files with `Excludes`.
 - Add a technology by creating `<technology>.md` with its own `paths`, and add its extensions to the `paths` of the topic files that apply.
+- Keep test files out of non-test rules with a last `paths` pattern `"!**/*.{test,spec}.{ts,tsx,js,jsx}"` (UI, accessibility and React rules), so that they do not load when a test is edited.
 - Split a technology file that exceeds the line target by sub-technology (`react.md` → `react.md` + `nextjs.md`).
 
 ## Claude Additions
