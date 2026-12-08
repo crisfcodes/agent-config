@@ -1,6 +1,7 @@
 ---
 paths:
-  - "**/*.java"
+  - "**/*Test.java"
+  - "**/src/test/**/*.java"
 ---
 # JUnit
 
