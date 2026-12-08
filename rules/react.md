@@ -30,10 +30,8 @@ This file defines how React components and hooks are written, structured and lay
 - Ensure component props types are named `{Component}Props` (`CardProps`).
 - Ensure a component body follows this order: hook calls, derived values (including `useMemo`), event handlers (including `useCallback`), effects, render (`return`).
 - Ensure conditional rendering uses a ternary with an explicit `null` (`condition ? <Card /> : null`), never `condition && <Card />`, so that the empty case is explicit.
-- Ensure components and callbacks are assigned to a named constant, so they appear by name in stack traces and DevTools.
 - Ensure event props are named `on` + verb (`onSelect`).
 - Ensure event handler callbacks are named `handle` + verb + subject (`handleOpenSettings`, `handleSubmitForm`), so that handlers are distinct from plain action functions.
-- Ensure list items use stable, unique keys from the data.
 
 ### Hooks and State
 - Ensure business logic lives in hooks or services.
