@@ -2,7 +2,7 @@
 paths:
   - "**/*.java"
 ---
-# Testing: Backend
+# JUnit
 
 ## Purpose
 This file defines how backend tests are named, organized and asserted, so that a failure explains itself.
@@ -10,7 +10,7 @@ This file defines how backend tests are named, organized and asserted, so that a
 ## Scope
 - Applies to backend tests (JUnit 5 + Mockito + AssertJ).
 - Excludes principles, anatomy and test data: see `testing.md`.
-- Excludes frontend tests: see `testing-frontend.md`.
+- Excludes frontend tests: see `vitest.md`.
 
 ## Mandatory Rules
 - Ensure each class under test has one test class named `{ClassName}Test`.
