@@ -1,6 +1,6 @@
 ---
 paths:
-  - "**/*.{ts,tsx,js,jsx}"
+  - "**/*.{test,spec}.{ts,tsx,js,jsx}"
   - "**/{vitest,jest}.config.*"
 ---
 # Vitest
