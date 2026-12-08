@@ -41,6 +41,7 @@ This file defines how any AI coding agent communicates, works and changes code i
 ### Team Workflow
 
 - Ensure code tasks follow understand → plan (if large) → implement → verify.
+- Ensure new behavior and bug fixes start with a test written and seen failing, then the simplest code that passes it, then a refactor (Test-Driven Development, TDD).
 - Ensure a clarifying question is asked when a request is too vague to act on without broad exploration.
 - Ensure verification runs the narrowest check that covers the change (typecheck, lint, tests for the affected module), unless asked otherwise.
 - Ensure bug fixes start from the root cause, and the user is consulted after two failed attempts at the same fix.
@@ -53,6 +54,7 @@ This file defines how any AI coding agent communicates, works and changes code i
 - Ensure each change is the minimal one that solves the request, following the repository's existing style, structure and tooling.
 - Ensure each matching file in Rules is read before a file is created, changed or reviewed, unless it is already loaded.
 - Do not read generated, vendored or lock files (`node_modules`, `dist`, `build`, `target`, lockfiles); read the source instead.
+- Do not edit generated files (generated clients, lockfiles); change their source and regenerate them.
 - Do not mention AI agents or tools (Claude, Codex, Copilot) in commits, pull requests or code.
 
 ### Team Confirmation
