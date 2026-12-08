@@ -2,6 +2,7 @@
 paths:
   - "**/*.{tsx,jsx}"
   - "**/use[A-Z]*.{ts,js}"
+  - "!**/*.{test,spec}.{ts,tsx,js,jsx}"
 ---
 # React
 
