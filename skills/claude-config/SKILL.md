@@ -63,7 +63,7 @@ The format comes from the `writing-standard` skill. This skill adds only what is
 |---|---|
 | Applies to every task | `CLAUDE.md` |
 | Applies only to one technology (`react`, `java`) | `rules/<technology>.md` with that technology's `paths:` |
-| Applies to every technology, about one topic (`testing`, `coding`) | `rules/<topic>.md` with the `paths:` of all technologies |
+| Applies to every technology it covers, about one topic (`coding`, `testing`, `accessibility`) | `rules/<topic>.md` with the `paths:` of the technologies it covers |
 | Applies only to one folder of a project | `AGENTS.md` or `CLAUDE.md` inside that folder (projects only) |
 | Multi-step procedure (create ticket, deploy, review) | `skills/<name>/SKILL.md` |
 | Specialized task in isolated context | `agents/<name>.md` |
@@ -100,7 +100,7 @@ Topics are a closed list; technology files are open (one per technology the team
 Global rules live in `~/.claude/rules/`; project rules in `<repo>/.claude/rules/`.
 
 ### Topic and Technology Files
-- A topic file holds only what is true in every technology; its Scope points to each technology file with `Excludes`.
+- A topic file holds only what is true in every technology it covers (`coding`: all; `accessibility`: web only); its Scope points to each technology file with `Excludes`.
 - A technology file holds every rule of that technology and points to the topic files with `Excludes`.
 - Add a technology by creating `<technology>.md` with its own `paths`, and add its extensions to the `paths` of the topic files that apply.
 - Split a technology file that exceeds the line target by sub-technology (`react.md` → `react.md` + `nextjs.md`).
