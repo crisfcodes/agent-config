@@ -3,6 +3,7 @@ paths:
   - "**/*.{tsx,jsx}"
   - "**/*.{astro,mdx}"
   - "**/*.{css,scss}"
+  - "!**/*.{test,spec}.{ts,tsx,js,jsx}"
 ---
 # UI
 
