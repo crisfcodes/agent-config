@@ -1,7 +1,8 @@
 ---
 paths:
-  - "**/*.{ts,tsx,js,jsx}"
-  - "**/*.java"
+  - "**/*.{test,spec}.{ts,tsx,js,jsx}"
+  - "**/*Test.java"
+  - "**/src/test/**/*.java"
   - "**/{vitest,jest}.config.*"
 ---
 # Testing
