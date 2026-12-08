@@ -4,6 +4,7 @@ paths:
   - "**/*.{astro,mdx}"
   - "**/*.html"
   - "**/*.{css,scss}"
+  - "!**/*.{test,spec}.{ts,tsx,js,jsx}"
 ---
 # Accessibility
 
