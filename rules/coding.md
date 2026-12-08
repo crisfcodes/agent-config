@@ -7,12 +7,11 @@ paths:
 # Coding
 
 ## Purpose
-This file defines how code is written in any stack (names, conditions, errors and comments), so that code is readable and efficient in every project.
+This file defines how code is written and designed in any stack (names, conditions, errors, comments and design principles), so that code is readable, modular and efficient in every project.
 
 ## Scope
 - Applies to all source code, regardless of technology.
 - Excludes language-specific code rules: see `typescript.md`, `react.md` and `java.md`.
-- Excludes design principles and layer rules: see `architecture.md`.
 - Excludes test code rules: see `testing.md`.
 
 ## Mandatory Rules
@@ -25,20 +24,27 @@ This file defines how code is written in any stack (names, conditions, errors an
 - Ensure complex conditions are assigned to a named boolean variable before the `if`.
 - Ensure conditions and ternaries use the positive form (`if (isReady)`, `a === b`) instead of the negated one (`if (!isReady)`, `a !== b`), except guard clauses that return early, filter predicates (`items.filter(item => item.id !== id)`) and checks with no positive form (`!Array.isArray(value)`, `!(key in object)`).
 - Ensure conditions are flat, using early returns instead of nested `if` blocks or `else`.
-- Ensure values that can be null or undefined are handled explicitly before use.
 - Ensure data is treated as immutable, creating new values instead of mutating existing ones.
 - Ensure logic repeated a third time is extracted into a shared function (DRY).
 - Ensure exceptions are handled at the boundary, logged with context and returned to the caller as clear messages.
-- Ensure config and secrets are read from environment or config files.
 - Ensure external input is validated at the boundary (API request, form, env).
 - Ensure inline comments explain why, not what, in one short line when possible.
 - Ensure inline comments start with `NOTE:`.
+- Ensure each module, class, component and function has a single responsibility (Separation of Concerns, Single Responsibility).
+- Ensure each piece of data or configuration has a single source of truth, from which other values are derived.
+- Ensure modules depend on abstractions at their boundaries, so implementations can change without touching callers.
+- Ensure objects talk only to their direct collaborators (Law of Demeter), without call chains such as `order.getCustomer().getAddress().getCity()`.
+- Ensure dependencies point inward, from UI and infrastructure toward business logic.
 
 ## Recommended Rules
 - Prefer simple, explicit code over clever code (KISS, least surprise).
 - Prefer pure functions over functions with side effects, so that code is predictable and easy to test.
 - Prefer small, single-purpose functions over large multi-purpose ones.
 - Prefer duplicating code once over a premature abstraction, so that the abstraction is based on two real cases (WET).
+- Prefer composition over inheritance.
+- Prefer extending behavior with new code over modifying stable code (Open/Closed).
+- Prefer subtypes that can replace their base type without changing its behavior (Liskov Substitution).
+- Prefer small, client-specific interfaces over large general ones (Interface Segregation).
 
 ## Restrictions and Prohibitions
 - Do not swallow exceptions or fail silently; handle them at the boundary or raise an explicit error.
@@ -53,6 +59,8 @@ This file defines how code is written in any stack (names, conditions, errors an
 - Do not leave `TODO`, `FIXME` or `XXX` markers in production code; fix the issue or track it in a ticket.
 - Do not leave debug output (`console.log`, `System.out`); use the project logger.
 - Do not edit generated files (generated clients, lockfiles); change their source and regenerate them.
+- Do not create circular dependencies between modules; extract the shared part into its own module.
+- Do not add abstractions or extension points for hypothetical needs (YAGNI); build what the task requires.
 
 ## Examples
 - Valid: a complex condition named with a boolean variable.
