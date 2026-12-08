@@ -1,58 +1,58 @@
 # agent-config
 
-Mis convenciones globales para cualquier agente de IA. Los agentes no leen este README.
+My global conventions for any AI agent. Agents do not read this README.
 
-## Contenido
+## Contents
 
-| Archivo | Qué es |
+| File | What it is |
 |---|---|
-| `AGENTS.md` | Reglas que aplican siempre, más el índice de `rules/`. Lo que está entre las marcas `team` se comparte con los proyectos; el resto es personal |
-| `rules/<tema o tecnología>.md` | Reglas por tema (`testing`) o por tecnología (`react`, `java`), en una carpeta plana. Claude las carga solo con `paths:`; los demás agentes las leen siguiendo el índice de `AGENTS.md` |
-| `templates/pull_request_template.md` | Formato estándar de descripción de PR para cualquier proyecto, basado en las plantillas de Kubernetes, Angular, React y Next.js |
-| `skills/<nombre>/SKILL.md` | Procedimientos (commit, estándar de escritura, etc.) |
-| `install.sh` | Enlaza la carpeta global de cada agente a este repo y activa la sincronización automática |
-| `hooks/sync.sh` | Hace commit y push de cada cambio al terminar una respuesta de Claude, y pull al iniciar sesión |
-| `.github/workflows/pr-review.yml` | Revisión automática de PR, reutilizable desde cualquier repo |
-| `.github/workflows/ci-fix.yml` | Corrige con Claude el CI fallido de una PR y hace push del arreglo (máximo 2 intentos), reutilizable desde cualquier repo |
-| `.github/workflows/dependency-review.yml` | Decide con Claude las actualizaciones mayores de Dependabot: merge, migración o revisión humana, reutilizable desde cualquier repo |
-| `.github/workflows/agent.yml` | Agente que implementa issues o cambios cuando el dueño escribe `@claude`, reutilizable desde cualquier repo |
-| `scripts/sync-project.sh` y `.github/workflows/sync-project.yml` | Copian a un proyecto la versión actual de las reglas, skills y plantilla que ya adoptó, más el bloque `team` de `AGENTS.md`, y abren una PR con auto-merge |
+| `AGENTS.md` | Rules that always apply, plus the index of `rules/`. What sits between the `team` markers is shared with projects; the rest is personal |
+| `rules/<topic or technology>.md` | Rules by topic (`testing`) or by technology (`react`, `java`), in a flat folder. Claude loads them only through `paths:`; other agents read them by following the index in `AGENTS.md` |
+| `templates/pull_request_template.md` | Standard PR description format for any project, based on the Kubernetes, Angular, React and Next.js templates |
+| `skills/<name>/SKILL.md` | Procedures (commit, writing standard, etc.) |
+| `install.sh` | Links each agent's global folder to this repo and enables automatic sync |
+| `hooks/sync.sh` | Commits and pushes each change when a Claude response ends, and pulls when a session starts |
+| `.github/workflows/pr-review.yml` | Automatic PR review, reusable from any repo |
+| `.github/workflows/ci-fix.yml` | Uses Claude to fix a failing CI on a PR and pushes the fix (maximum 2 attempts), reusable from any repo |
+| `.github/workflows/dependency-review.yml` | Uses Claude to decide on major Dependabot updates: merge, migration or human review, reusable from any repo |
+| `.github/workflows/agent.yml` | Agent that implements issues or changes when the owner writes `@claude`, reusable from any repo |
+| `scripts/sync-project.sh` and `.github/workflows/sync-project.yml` | Copy to a project the current version of the rules, skills and template it has already adopted, plus the `team` block of `AGENTS.md`, and open a PR with auto-merge |
 
-## Cómo funciona
+## How it works
 
-1. Tú editas una regla, una skill o `AGENTS.md`, a mano o pidiéndoselo a Claude (Claude usa la skill `claude-config`).
-2. Al terminar la respuesta de Claude, `hooks/sync.sh` hace un commit por cada regla o skill cambiada y hace push.
-3. Al iniciar una sesión de Claude en cualquier máquina, `hooks/sync.sh` hace pull, así todas usan la última versión.
-4. En los repos que tienen activada la revisión de PR, cada PR se revisa con la versión de `main` de este repo.
+1. You edit a rule, a skill or `AGENTS.md`, by hand or by asking Claude (Claude uses the `claude-config` skill).
+2. When Claude's response ends, `hooks/sync.sh` makes one commit per changed rule or skill and pushes.
+3. When a Claude session starts on any machine, `hooks/sync.sh` pulls, so every machine uses the latest version.
+4. In repos where PR review is enabled, each PR is reviewed against the `main` version of this repo.
 
-### Qué está automatizado y qué no
+### What is automated and what is not
 
-| Paso | Quién lo hace |
+| Step | Who does it |
 |---|---|
-| Commit, push y pull de este repo | Script `hooks/sync.sh`, sin IA. El mensaje sale del nombre del archivo (`docs: update ui rule`) |
-| Enlazar carpetas y activar los hooks | Script `install.sh`, sin IA, al ejecutarlo una vez por máquina |
-| Revisión de PR en otros repos | IA (Claude, con `pr-review.yml`). Comenta y falla el check si encuentra bugs, problemas de seguridad o incumplimientos de convenciones que el dueño no haya aceptado |
-| Escribir la descripción y corregir el título de la PR | IA (Claude, dentro de `pr-review.yml`), si la descripción está vacía o el título no sigue Conventional Commits, siguiendo `.github/pull_request_template.md` del proyecto o, si no existe, `templates/pull_request_template.md` |
-| Corregir el CI fallido de una PR | IA (Claude, con `ci-fix.yml`). Si no se puede arreglar en código, comenta la causa. No corre en PRs de Dependabot, que no reciben secrets |
-| Decidir actualizaciones mayores de dependencias | IA (Claude, con `dependency-review.yml`): hace merge si ningún cambio incompatible afecta al repo, migra si el cambio es mecánico, y si no, etiqueta `needs-human` y pide tu revisión |
-| Implementar issues o cambios pedidos en PRs | IA (Claude, con `agent.yml`), cuando el dueño escribe `@claude` en un issue, comentario o revisión |
-| Commits en otros repos | IA (skill `commit`), solo cuando se le pide y tras tu confirmación |
-| Editar reglas y skills | Tú, o la IA cuando se lo pides |
-| Agregar una regla nueva al índice de `AGENTS.md` | Tú, o la IA cuando se lo pides |
-| Activar la revisión de PR en un repo nuevo | Tú (ver abajo) |
-| Responder a los comentarios de la revisión | Tú |
+| Commit, push and pull of this repo | Script `hooks/sync.sh`, no AI. The message comes from the file name (`docs: update ui rule`) |
+| Linking folders and enabling hooks | Script `install.sh`, no AI, run once per machine |
+| PR review in other repos | AI (Claude, with `pr-review.yml`). Comments and fails the check if it finds bugs, security problems or convention violations that the owner has not accepted |
+| Writing the PR description and fixing the PR title | AI (Claude, inside `pr-review.yml`), if the description is empty or the title does not follow Conventional Commits, following the project's `.github/pull_request_template.md` or, if none exists, `templates/pull_request_template.md` |
+| Fixing a failing CI on a PR | AI (Claude, with `ci-fix.yml`). If it cannot fix it in code, it comments the cause. It does not run on Dependabot PRs, which do not receive secrets |
+| Deciding major dependency updates | AI (Claude, with `dependency-review.yml`): merges if no breaking change affects the repo, migrates if the change is mechanical, otherwise labels `needs-human` and asks for your review |
+| Implementing issues or changes requested in PRs | AI (Claude, with `agent.yml`), when the owner writes `@claude` in an issue, comment or review |
+| Commits in other repos | AI (`commit` skill), only when asked and after your confirmation |
+| Editing rules and skills | You, or the AI when you ask it |
+| Adding a new rule to the `AGENTS.md` index | You, or the AI when you ask it |
+| Enabling PR review in a new repo | You (see below) |
+| Responding to review comments | You |
 
-### Validaciones
+### Validations
 
-- Este repo no ejecuta validaciones: no hay lint, tests ni CI, y `hooks/sync.sh` sube cualquier cambio sin revisarlo.
-- `install.sh` no activa los hooks cuando corre en CI (`CI` definido), para que la revisión de PR no haga pull ni push sobre este repo.
-- La revisión de PR falla si encuentra un problema bloqueante; un problema que el dueño respondió con un motivo cuenta como aceptado. La etiqueta `review-override` acepta, como decisión explícita del dueño, una PR que Claude no puede revisar porque cambia el workflow que lo ejecuta; sigue valiendo mientras la etiqueta esté puesta.
-- La revisión de PR no se repite si los cambios son idénticos a unos ya aprobados (por ejemplo, tras actualizar la rama sin conflictos), usa Sonnet con un máximo de 30 turnos y no lee lockfiles ni archivos generados, para ahorrar tokens.
-- La revisión de PR bloquea una PR que mezcla cambios sin relación (convención de PR atómica); el tamaño solo no bloquea.
-- La revisión de PR busca bugs, incumplimientos de estas convenciones y de las del proyecto, cambios sin test, y problemas de accesibilidad, seguridad y rendimiento. No comenta formato ni lint.
-- Las validaciones de cada proyecto (tipos, lint, tests) viven en ese proyecto, no aquí.
+- This repo runs no validations: there is no lint, tests or CI, and `hooks/sync.sh` pushes any change without review.
+- `install.sh` does not enable the hooks when it runs in CI (`CI` set), so that PR review does not pull or push on this repo.
+- PR review fails if it finds a blocking problem; a problem the owner answered with a reason counts as accepted. The `review-override` label accepts, as an explicit owner decision, a PR that Claude cannot review because it changes the workflow that runs it; it stays in effect while the label is set.
+- PR review is not repeated if the changes are identical to ones already approved (for example, after updating the branch without conflicts), uses Sonnet with a maximum of 30 turns, and does not read lockfiles or generated files, to save tokens.
+- PR review blocks a PR that mixes unrelated changes (atomic PR convention); size alone does not block.
+- PR review looks for bugs, violations of these conventions and of the project's, changes without tests, and accessibility, security and performance problems. It does not comment on formatting or lint.
+- Each project's validations (types, lint, tests) live in that project, not here.
 
-## Instalar en una máquina nueva
+## Install on a new machine
 
 ```sh
 gh auth login
@@ -60,24 +60,24 @@ gh repo clone crisfcodes/agent-config ~/.agents
 ~/.agents/install.sh
 ```
 
-Requiere `jq` y haber iniciado sesión en `gh` con la cuenta dueña del repo.
+Requires `jq` and being logged in to `gh` with the repo owner's account.
 
-## Cambiar una regla
+## Change a rule
 
-Edita aquí (o desde `~/.claude`, que apunta aquí); el commit y el push se hacen solos al terminar la respuesta de Claude. Las revisiones de PR usan la versión nueva desde ese momento.
-Si agregas un archivo en `rules/`, agrégalo también al índice de `AGENTS.md`.
-Solo los archivos de tecnología (`react.md`, `java.md`, `vitest.md`…) pueden nombrar frameworks o librerías concretas; los archivos de tema y el bloque `team` no.
+Edit here (or from `~/.claude`, which points here); the commit and push happen automatically when Claude's response ends. PR reviews use the new version from that moment on.
+If you add a file in `rules/`, also add it to the `AGENTS.md` index.
+Only technology files (`react.md`, `java.md`, `vitest.md`…) may name concrete frameworks or libraries; topic files and the `team` block may not.
 
-## Usar otro agente
+## Use another agent
 
-Agrega una función `link_<agente>` en `install.sh` que enlace su carpeta global a `AGENTS.md` y vuelve a ejecutarlo.
+Add a `link_<agent>` function in `install.sh` that links its global folder to `AGENTS.md`, then run it again.
 
-## Activar la revisión de PR en un repo
+## Enable PR review in a repo
 
-1. Instala la Claude GitHub App en el repo.
-2. Agrega el secret `CLAUDE_CODE_OAUTH_TOKEN` (`claude setup-token`).
-3. Crea `.github/workflows/claude-review.yml` llamando a `crisfcodes/agent-config/.github/workflows/pr-review.yml@main` con `secrets: inherit`.
-4. Para corregir el CI con IA, crea `.github/workflows/ci-fix.yml` con `on: workflow_run` (`workflows: [CI]`, `types: [completed]`) llamando a `crisfcodes/agent-config/.github/workflows/ci-fix.yml@main` con `secrets: inherit`.
-5. Para decidir las actualizaciones mayores, llama a `crisfcodes/agent-config/.github/workflows/dependency-review.yml@main` con `secrets: inherit` desde un workflow con `on: schedule`.
-6. Para el agente `@claude`, crea `.github/workflows/claude.yml` llamando a `crisfcodes/agent-config/.github/workflows/agent.yml@main` con `secrets: inherit`, con los eventos `issues`, `issue_comment`, `pull_request_review_comment` y `pull_request_review`.
-7. Para sincronizar las convenciones, copia al proyecto las reglas que adopta en `.agents/rules/`, las skills en `.agents/skills/`, la plantilla en `.github/pull_request_template.md` y el bloque `team` en su `AGENTS.md`. Luego crea `.github/workflows/sync-agent-conventions.yml` con `on: schedule` y `workflow_dispatch`, llamando a `crisfcodes/agent-config/.github/workflows/sync-project.yml@main` con `secrets: inherit` (requiere `BRANCH_UPDATE_TOKEN`). Solo se actualiza lo que el proyecto ya tiene; las reglas propias del proyecto van fuera de esas carpetas y del bloque.
+1. Install the Claude GitHub App in the repo.
+2. Add the secret `CLAUDE_CODE_OAUTH_TOKEN` (`claude setup-token`).
+3. Create `.github/workflows/claude-review.yml` calling `crisfcodes/agent-config/.github/workflows/pr-review.yml@main` with `secrets: inherit`.
+4. To fix CI with AI, create `.github/workflows/ci-fix.yml` with `on: workflow_run` (`workflows: [CI]`, `types: [completed]`) calling `crisfcodes/agent-config/.github/workflows/ci-fix.yml@main` with `secrets: inherit`.
+5. To decide major updates, call `crisfcodes/agent-config/.github/workflows/dependency-review.yml@main` with `secrets: inherit` from a workflow with `on: schedule`.
+6. For the `@claude` agent, create `.github/workflows/claude.yml` calling `crisfcodes/agent-config/.github/workflows/agent.yml@main` with `secrets: inherit`, with the events `issues`, `issue_comment`, `pull_request_review_comment` and `pull_request_review`.
+7. To sync the conventions, copy to the project the rules it adopts in `.agents/rules/`, the skills in `.agents/skills/`, the template to `.github/pull_request_template.md`, and the `team` block to its `AGENTS.md`. Then create `.github/workflows/sync-agent-conventions.yml` with `on: schedule` and `workflow_dispatch`, calling `crisfcodes/agent-config/.github/workflows/sync-project.yml@main` with `secrets: inherit` (requires `BRANCH_UPDATE_TOKEN`). Only what the project already has is updated; the project's own rules go outside those folders and outside the block.
