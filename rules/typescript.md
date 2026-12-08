@@ -6,7 +6,7 @@ paths:
 # TypeScript
 
 ## Purpose
-This file defines how TypeScript code is written and which language stack frontend projects use, so that code is strictly typed, predictable and easy to read.
+This file defines how TypeScript code is written, so that code is strictly typed, predictable and easy to read.
 
 ## Scope
 - Applies to TypeScript and JavaScript source code, regardless of framework or runtime.
@@ -14,7 +14,7 @@ This file defines how TypeScript code is written and which language stack fronte
 - Excludes component and hook rules: see `react.md`.
 
 ## Mandatory Rules
-- Ensure frontend code uses TypeScript.
+- Ensure code is written in TypeScript.
 - Ensure code compiles under TypeScript `strict` mode, including `strictNullChecks`.
 - Ensure every value has a strict, explicit type, including function return types, props and API responses.
 - Ensure types are declared with `type` aliases.
