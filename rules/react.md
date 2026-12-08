@@ -12,7 +12,6 @@ This file defines how React components and hooks are written, structured and lay
 - Applies to React components and hooks, regardless of framework or state library.
 - Excludes language rules (types, null handling, imports): see `typescript.md`.
 - Excludes rules shared with every language: see `coding.md`.
-- Excludes layer rules that are not specific to React: see `architecture.md`.
 
 ## Mandatory Rules
 
