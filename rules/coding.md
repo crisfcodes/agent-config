@@ -10,9 +10,8 @@ paths:
 This file defines how code is written in any stack (names, conditions, errors and comments), so that code is readable and efficient in every project.
 
 ## Scope
-- Applies to all frontend and backend source code.
-- Excludes frontend-specific code rules: see `coding-frontend.md`.
-- Excludes backend-specific code rules: see `coding-backend.md`.
+- Applies to all source code, regardless of technology.
+- Excludes language-specific code rules: see `typescript.md`, `react.md` and `java.md`.
 - Excludes design principles and layer rules: see `architecture.md`.
 - Excludes test code rules: see `testing.md`.
 
