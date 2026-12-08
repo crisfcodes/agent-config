@@ -66,7 +66,7 @@ Requiere `jq` y haber iniciado sesión en `gh` con la cuenta dueña del repo.
 
 Edita aquí (o desde `~/.claude`, que apunta aquí); el commit y el push se hacen solos al terminar la respuesta de Claude. Las revisiones de PR usan la versión nueva desde ese momento.
 Si agregas un archivo en `rules/`, agrégalo también al índice de `AGENTS.md`.
-Las reglas y el bloque `team` no deben nombrar frameworks ni librerías concretas: eso va en cada proyecto.
+Solo los archivos de tecnología (`react.md`, `java.md`, `vitest.md`…) pueden nombrar frameworks o librerías concretas; los archivos de tema y el bloque `team` no.
 
 ## Usar otro agente
 
