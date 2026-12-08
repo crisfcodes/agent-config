@@ -5,6 +5,19 @@ set -eu
 SRC="$(cd "$(dirname "$0")/.." && pwd)"
 DEST="$(cd "${1:-.}" && pwd)"
 
+# Legacy names -> current files. Remove this block once every project has migrated.
+migrate() {
+  old="$DEST/.agents/rules/$1"
+  [ -f "$old" ] || return 0
+  shift
+  rm "$old"
+  for name in "$@"; do cp "$SRC/rules/$name" "$DEST/.agents/rules/$name"; done
+}
+migrate coding-frontend.md typescript.md react.md
+migrate coding-backend.md java.md
+migrate testing-frontend.md vitest.md
+migrate testing-backend.md junit.md
+
 for file in "$DEST"/.agents/rules/*.md; do
   [ -e "$file" ] || continue
   name="$(basename "$file")"
