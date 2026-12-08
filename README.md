@@ -7,7 +7,7 @@ Mis convenciones globales para cualquier agente de IA. Los agentes no leen este 
 | Archivo | Qué es |
 |---|---|
 | `AGENTS.md` | Reglas que aplican siempre, más el índice de `rules/`. Lo que está entre las marcas `team` se comparte con los proyectos; el resto es personal |
-| `rules/<tema>.md` | Reglas por tipo de archivo. Claude las carga solo con `paths:`; los demás agentes las leen siguiendo el índice de `AGENTS.md` |
+| `rules/<tema o tecnología>.md` | Reglas por tema (`testing`) o por tecnología (`react`, `java`), en una carpeta plana. Claude las carga solo con `paths:`; los demás agentes las leen siguiendo el índice de `AGENTS.md` |
 | `templates/pull_request_template.md` | Formato estándar de descripción de PR para cualquier proyecto, basado en las plantillas de Kubernetes, Angular, React y Next.js |
 | `skills/<nombre>/SKILL.md` | Procedimientos (commit, estándar de escritura, etc.) |
 | `install.sh` | Enlaza la carpeta global de cada agente a este repo y activa la sincronización automática |
@@ -65,7 +65,7 @@ Requiere `jq` y haber iniciado sesión en `gh` con la cuenta dueña del repo.
 ## Cambiar una regla
 
 Edita aquí (o desde `~/.claude`, que apunta aquí); el commit y el push se hacen solos al terminar la respuesta de Claude. Las revisiones de PR usan la versión nueva desde ese momento.
-Si agregas una regla en `rules/`, agrégala también al índice de `AGENTS.md`.
+Si agregas un archivo en `rules/`, agrégalo también al índice de `AGENTS.md`.
 Las reglas y el bloque `team` no deben nombrar frameworks ni librerías concretas: eso va en cada proyecto.
 
 ## Usar otro agente
