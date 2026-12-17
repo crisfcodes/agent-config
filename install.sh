@@ -30,6 +30,8 @@ setup_claude_hooks() {
     def without_sync: map(select(all(.hooks[]?; (.command // "") | contains("hooks/sync.sh") | not)));
     .hooks.SessionStart = ((.hooks.SessionStart // []) | without_sync) + [entry("\($sync) pull >/dev/null 2>&1 || true"; 30)]
     | .hooks.Stop = ((.hooks.Stop // []) | without_sync) + [entry("\($sync) push >/dev/null 2>&1 || true"; 60)]
+    | .attribution = {commit: "", pr: "", sessionUrl: false}
+    | .sandbox.enabled = true
   ' "$settings" > "$tmp"
   mv "$tmp" "$settings"
 }
