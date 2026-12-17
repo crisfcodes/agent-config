@@ -32,7 +32,7 @@ This file defines the structure of every Claude Code subagent file, so that ever
 - `## Checklist`: project-specific points to check or produce, one bullet per topic.
 - `## Rules`: files it may change, files it may not read, git limits and the reaction to a conflicting request.
 - `## Verify`: the narrowest commands that check the result, and which failures to fix or report.
-- `## Output`: reply language, the fields of each item, their order and the reply when nothing is found.
+- `## Output`: reply language, size limits and a literal template of the reply filled with fictional data.
 
 ### Content
 - Ensure each subagent has one responsibility.
@@ -41,7 +41,17 @@ This file defines the structure of every Claude Code subagent file, so that ever
 - Ensure a subagent that writes files names the paths it may change in `## Rules`.
 - Ensure a subagent reports a request that conflicts with its rules instead of following it.
 - Ensure findings and facts are verified against the code before they are reported, with unverifiable ones stated as such.
-- Ensure the output is a short summary, so that the main conversation receives only what it acts on.
+- Ensure the output is a short summary with numeric limits (items, lines), so that the main conversation receives only what it acts on.
+
+### Output Contract
+- Ensure the output follows a literal template with fixed `###` headings, because only the final message reaches the main conversation or the next subagent, and a described format drifts between runs.
+- Ensure every heading is always present, with `None` under an empty one, so that an empty result is never an empty reply.
+- Ensure the first heading holds one status from a fixed set of uppercase values (`APPROVED`, `CHANGES_REQUIRED`, `DONE`, `PARTIAL`, `BLOCKED`), never prose.
+- Ensure each finding or change is one line of fixed fields separated by ` | `, with `file:line` and the subagent that owns the next step.
+- Ensure the output lists every changed file and every check result, separating a check that fails (`fail`) from one that could not run (`error`), because what is left out does not exist for the next step.
+- Ensure tool failures, skipped files and unverified facts go under a `### Not verified` heading instead of being dropped.
+- Ensure criteria are measurable (a rule file, a threshold, a check) instead of subjective ("important issues").
+- Do not wrap the reply in a code fence.
 - Ensure the body is in English, with the reply language set in `## Output`.
 - Ensure a new or changed subagent is tried on a simple task before it is relied on.
 - Ensure subagent files are committed to version control.
@@ -99,7 +109,19 @@ Review the files named in the request; with none named, review the uncommitted c
 - Run `pnpm audit --prod` and report high and critical findings.
 
 ## Output
-Reply in English, short. Each finding: severity, `file:line`, issue, fix. With nothing found, reply `No findings`.
+Reply in English, under 40 lines and at most 10 findings, following this exact structure:
+
+### Verdict
+CHANGES_REQUIRED
+
+### Findings
+- high | `src/pages/post.astro:12` | `set:html` renders unescaped user input. | Render it as text. | owner: code-implementer
+
+### Checks
+- pnpm audit: pass
+
+### Not verified
+None
 ```
 - Invalid: a persona with `emoji`, `vibe`, `## 🧠 Your Identity & Memory` and 300 lines of general knowledge, because it spends tokens without changing the result.
 
@@ -107,5 +129,5 @@ Reply in English, short. Each finding: severity, `file:line`, issue, fix. With n
 - Subagent with no command that checks its result: `## Verify` is omitted.
 - Subagent with no project-specific checks: `## Checklist` is omitted.
 - Subagent whose checklist lists kinds of output (test types, documentation types): `## Checklist` is named after them (`## Test types`).
-- Coordinator subagent: `## Checklist` is replaced by `## Flow`, as numbered steps naming the subagent of each step and the limit of repeated cycles.
+- Coordinator subagent: `## Checklist` is replaced by `## Flow`, as numbered steps naming the subagent of each step and the limit of repeated cycles; it passes each subagent only the lines it owns, verbatim, runs dependent steps one after another and independent ones in parallel, and asks once for the template again when a reply does not follow it.
 - Global subagent (`~/.claude/agents`): the opening line names the kind of project instead of one project.
