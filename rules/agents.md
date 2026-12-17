@@ -19,6 +19,9 @@ This file defines the structure of every Claude Code subagent file, so that ever
 - Ensure `description` contains `Use proactively` when the subagent should run without being asked.
 - Ensure `tools` lists only the tools the task needs, so that a read-only subagent has no `Write` or `Edit`.
 - Ensure `model` is set explicitly.
+- Ensure a subagent with `Write` or `Edit` has a `PreToolUse` hook that blocks writes outside the paths its job owns, so that the limit is enforced, not only stated.
+- Ensure a subagent with `Bash` has a `PreToolUse` hook that allows only the commands its job needs, because `tools` cannot restrict Bash commands.
+- Ensure a hook blocks with exit code 2 and a stderr message that names what is allowed.
 
 ### Body
 - Ensure the body uses the parts below in this order, with these exact headings.
@@ -55,15 +58,23 @@ This file defines the structure of every Claude Code subagent file, so that ever
 - Do not tell a subagent to call another subagent or a context manager, because a subagent cannot spawn subagents and receives only its prompt.
 - Do not commit, push or merge from a subagent unless that is its single responsibility.
 - Do not set `permissionMode: bypassPermissions`, because it skips the permission policy.
+- Do not use `disallowedTools` specifiers (`Bash(git push *)`) to block single commands, because they remove the whole tool.
+- Do not give a reviewer `Write` or `Edit`, because a reviewer must not change the code it reviews.
 
 ## Examples
-- Valid: a reviewer with minimal tools, the parts in order and a short output.
+- Valid: a read-only reviewer whose Bash is limited by a hook, with the parts in order and a short output.
 ```markdown
 ---
 name: security-reviewer
 description: Reviews changes for security vulnerabilities. Use proactively after changes to external URLs, raw HTML rendering, environment variables or CI workflows.
 tools: Read, Grep, Glob, Bash
 model: sonnet
+hooks:
+  PreToolUse:
+    - matcher: "Bash"
+      hooks:
+        - type: command
+          command: '"$CLAUDE_PROJECT_DIR"/.claude/hooks/allow-commands.sh "git diff" "pnpm audit"'
 ---
 
 You are a security reviewer for example.com, a static Astro site served by Cloudflare. Report only verified, exploitable issues.
