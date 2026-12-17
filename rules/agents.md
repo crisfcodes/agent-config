@@ -42,19 +42,19 @@ This file defines the structure of every Claude Code subagent file, so that ever
 - Ensure a subagent reports a request that conflicts with its rules instead of following it.
 - Ensure findings and facts are verified against the code before they are reported, with unverifiable ones stated as such.
 - Ensure the output is a short summary with numeric limits (items, lines), so that the main conversation receives only what it acts on.
+- Ensure the body is in English, with the reply language set in `## Output`.
+- Ensure a new or changed subagent is tried on a simple task before it is relied on.
+- Ensure subagent files are committed to version control.
 
 ### Output Contract
 - Ensure the output follows a literal template with fixed `###` headings, because only the final message reaches the main conversation or the next subagent, and a described format drifts between runs.
 - Ensure every heading is always present, with `None` under an empty one, so that an empty result is never an empty reply.
-- Ensure the first heading holds one status from a fixed set of uppercase values (`APPROVED`, `CHANGES_REQUIRED`, `DONE`, `PARTIAL`, `BLOCKED`), never prose.
-- Ensure each finding or change is one line of fixed fields separated by ` | `, with `file:line` and the subagent that owns the next step.
+- Ensure the first heading holds one status from a fixed set of uppercase values (`APPROVED`, `APPROVED_WITH_MINOR`, `CHANGES_REQUIRED`, `DONE`, `PARTIAL`, `BLOCKED`, `NO_CHANGES`), never prose.
+- Ensure each finding or change is one line of fixed fields separated by ` | `, ending with `owner: <subagent>` for the subagent that owns the next step.
 - Ensure the output lists every changed file and every check result, separating a check that fails (`fail`) from one that could not run (`error`), because what is left out does not exist for the next step.
 - Ensure tool failures, skipped files and unverified facts go under a `### Not verified` heading instead of being dropped.
 - Ensure criteria are measurable (a rule file, a threshold, a check) instead of subjective ("important issues").
 - Do not wrap the reply in a code fence.
-- Ensure the body is in English, with the reply language set in `## Output`.
-- Ensure a new or changed subagent is tried on a simple task before it is relied on.
-- Ensure subagent files are committed to version control.
 
 ## Recommended Rules
 - Prefer `haiku` for simple lookups over `sonnet`, so that cost matches the task.
