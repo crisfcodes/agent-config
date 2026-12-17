@@ -21,6 +21,7 @@ This file defines the structure of every Claude Code subagent file, so that ever
 - Ensure `model` is set explicitly.
 - Ensure a subagent with `Write` or `Edit` has a `PreToolUse` hook that blocks writes outside the paths its job owns, so that the limit is enforced, not only stated.
 - Ensure a subagent with `Bash` has a `PreToolUse` hook that allows only the commands its job needs, because `tools` cannot restrict Bash commands.
+- Ensure a coordinator with `Agent` has a `PreToolUse` hook that allows only the subagents it coordinates, because the type list in `Agent(...)` is ignored in a subagent definition.
 - Ensure a hook blocks with exit code 2 and a stderr message that names what is allowed.
 
 ### Body
@@ -55,7 +56,8 @@ This file defines the structure of every Claude Code subagent file, so that ever
 - Do not add fields Claude Code does not document (`emoji`, `vibe`), because they are ignored without warning.
 - Do not add persona sections (identity, personality, communication style, memory, success metrics, advanced capabilities), because they do not change what the subagent does.
 - Do not list general knowledge the model already has; list only project-specific checks.
-- Do not tell a subagent to call another subagent or a context manager, because a subagent cannot spawn subagents and receives only its prompt.
+- Do not tell a subagent to query a context manager, because a subagent receives only its prompt and the files it reads.
+- Do not give `Agent` to a subagent that is not a coordinator; hand off adjacent work through the output instead.
 - Do not commit, push or merge from a subagent unless that is its single responsibility.
 - Do not set `permissionMode: bypassPermissions`, because it skips the permission policy.
 - Do not use `disallowedTools` specifiers (`Bash(git push *)`) to block single commands, because they remove the whole tool.
@@ -105,4 +107,5 @@ Reply in Spanish, short. Each finding: severity, `file:line`, issue, fix. With n
 - Subagent with no command that checks its result: `## Verify` is omitted.
 - Subagent with no project-specific checks: `## Checklist` is omitted.
 - Subagent whose checklist lists kinds of output (test types, documentation types): `## Checklist` is named after them (`## Test types`).
+- Coordinator subagent: `## Checklist` is replaced by `## Flow`, as numbered steps naming the subagent of each step and the limit of repeated cycles.
 - Global subagent (`~/.claude/agents`): the opening line names the kind of project instead of one project.
