@@ -99,7 +99,7 @@ Review the files named in the request; with none named, review the uncommitted c
 - Run `pnpm audit --prod` and report high and critical findings.
 
 ## Output
-Reply in Spanish, short. Each finding: severity, `file:line`, issue, fix. With nothing found, reply `Sin hallazgos`.
+Reply in English, short. Each finding: severity, `file:line`, issue, fix. With nothing found, reply `No findings`.
 ```
 - Invalid: a persona with `emoji`, `vibe`, `## 🧠 Your Identity & Memory` and 300 lines of general knowledge, because it spends tokens without changing the result.
 
