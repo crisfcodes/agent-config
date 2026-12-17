@@ -94,6 +94,7 @@ Topics are a closed list; technology files are open (one per technology the team
 | `security.md` | Auth, secrets, input validation, PII | source + config files |
 | `config.md` | Config files, env vars, profiles, feature flags | `**/application*.{yml,yaml,properties}`, `**/.env*`, `**/next.config.*` |
 | `infrastructure.md` | Docker, Kubernetes, CI/CD, observability | `**/Dockerfile*`, `**/.github/workflows/**`, `**/{k8s,helm}/**` |
+| `agents.md` | Subagent frontmatter, body structure and content | `**/.claude/agents/*.md` |
 | `domain.md` (project only) | Business vocabulary, entities, invariants | domain packages or folders |
 | `<technology>.md` | Language, framework or tool rules: stack choice, code, structure, tests | only that technology's files |
 

@@ -92,6 +92,7 @@ This file defines how any AI coding agent communicates, works and changes code i
 - `~/.agents/rules/junit.md`: backend test files (`*Test.java`, `src/test/**`).
 - `~/.agents/rules/ui.md`: UI files (`.tsx`, `.jsx`, `.astro`, `.mdx`, `.css`, `.scss`), excluding test files.
 - `~/.agents/rules/accessibility.md`: markup and style files (`.tsx`, `.jsx`, `.astro`, `.mdx`, `.html`, `.css`, `.scss`), excluding test files.
+- `~/.agents/rules/agents.md`: subagent files (`.claude/agents/*.md`).
 
 ## Exceptions
 - Small, clear code changes: the plan step is skipped.
