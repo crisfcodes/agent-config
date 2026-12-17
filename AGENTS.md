@@ -45,6 +45,8 @@ This file defines how any AI coding agent communicates, works and changes code i
 - Ensure a clarifying question is asked when a request is too vague to act on without broad exploration.
 - Ensure verification runs the narrowest check that covers the change (typecheck, lint, tests for the affected module), unless asked otherwise.
 - Ensure bug fixes start from the root cause, and the user is consulted after two failed attempts at the same fix.
+- Ensure plans for a feature are split into vertical slices that each cross every layer they touch (data, logic, UI) with their own tests, instead of one phase per layer.
+- Ensure a fix that ends up patched or convoluted is redone cleanly from what was learned, instead of being patched further.
 - Ensure every commit follows the `commit` skill, and pull request titles follow its message rules, because the title becomes the squash commit subject.
 - Ensure pull requests follow `.github/pull_request_template.md`, hold one logical change and are merged with squash, keeping the default branch linear.
 
