@@ -15,6 +15,8 @@ This file defines the structure of every Claude Code subagent file, so that ever
 
 ### Frontmatter
 - Ensure `name` is kebab-case and equal to the file name without `.md`.
+- Ensure `name` follows `{domain}-{role}`, where `domain` is the area the subagent works on (`code`, `test`, `doc`, `security`) and `role` is one of `reviewer` (reads and reports), `writer` (creates or changes files) or `coordinator` (only delegates), so that the name tells what the subagent may touch.
+- Ensure `tools` matches the role: a `reviewer` has no `Write`, `Edit` or `Agent`, a `writer` has no `Agent`, and a `coordinator` has only `Agent` and `Read`.
 - Ensure `description` states what the subagent does and when to delegate to it, starting with a verb in third person.
 - Ensure `description` contains `Use proactively` when the subagent should run without being asked.
 - Ensure `tools` lists only the tools the task needs, so that a read-only subagent has no `Write` or `Edit`.
@@ -60,7 +62,7 @@ This file defines the structure of every Claude Code subagent file, so that ever
 - Prefer `haiku` for simple lookups over `sonnet`, so that cost matches the task.
 - Prefer leaving optional fields (`maxTurns`, `skills`, `permissionMode`, `color`) unset when their defaults fit, so that the frontmatter stays short.
 - Prefer bodies under 80 lines, so that the system prompt stays cheap.
-- Prefer copying the structure of an existing subagent of the same kind (reviewer, writer, implementer) when creating one.
+- Prefer copying the structure of an existing subagent of the same kind (reviewer, writer, coordinator) when creating one.
 
 ## Restrictions and Prohibitions
 - Do not add fields Claude Code does not document (`emoji`, `vibe`), because they are ignored without warning.
@@ -115,7 +117,7 @@ Reply in English, under 40 lines and at most 10 findings, following this exact s
 CHANGES_REQUIRED
 
 ### Findings
-- high | `src/pages/post.astro:12` | `set:html` renders unescaped user input. | Render it as text. | owner: code-implementer
+- high | `src/pages/post.astro:12` | `set:html` renders unescaped user input. | Render it as text. | owner: code-writer
 
 ### Checks
 - pnpm audit: pass
