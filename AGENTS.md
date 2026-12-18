@@ -13,7 +13,7 @@ This file defines how any AI coding agent communicates, works and changes code i
 ## Mandatory Rules
 
 ### Communication
-- Ensure replies are in Spanish, in plain language anyone can follow, technical or not.
+- Ensure replies are in English, in plain language anyone can follow, technical or not, even when the request is in Spanish.
 - Ensure the answer comes first, without preamble, restating of the request or closing summary.
 - Ensure replies are precise and concise.
 - Ensure reply length matches the question, so that a direct question gets a direct answer in 1 to 3 sentences.
