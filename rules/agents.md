@@ -21,6 +21,7 @@ This file defines the structure of every Claude Code subagent file, so that ever
 - Ensure `description` contains `Use proactively` when the subagent should run without being asked.
 - Ensure `tools` lists only the tools the task needs, so that a read-only subagent has no `Write` or `Edit`.
 - Ensure `model` is set explicitly.
+- Ensure `maxTurns` is set to the turns the task needs (about 15 to read and report, 25 to change code), so that a run that loops stops at a known cost.
 - Ensure a subagent with `Write` or `Edit` has a `PreToolUse` hook that blocks writes outside the paths its job owns, so that the limit is enforced, not only stated.
 - Ensure a subagent with `Bash` has a `PreToolUse` hook that allows only the commands its job needs, because `tools` cannot restrict Bash commands.
 - Ensure a coordinator with `Agent` has a `PreToolUse` hook that allows only the subagents it coordinates, because the type list in `Agent(...)` is ignored in a subagent definition.
@@ -51,16 +52,77 @@ This file defines the structure of every Claude Code subagent file, so that ever
 ### Output Contract
 - Ensure the output follows a literal template with fixed `###` headings, because only the final message reaches the main conversation or the next subagent, and a described format drifts between runs.
 - Ensure every heading is always present, with `None` under an empty one, so that an empty result is never an empty reply.
-- Ensure the first heading holds one status from a fixed set of uppercase values (`APPROVED`, `APPROVED_WITH_MINOR`, `CHANGES_REQUIRED`, `DONE`, `PARTIAL`, `BLOCKED`, `NO_CHANGES`), never prose.
-- Ensure each finding or change is one line of fixed fields separated by ` | `, ending with `owner: <subagent>` for the subagent that owns the next step.
-- Ensure the output lists every changed file and every check result, separating a check that fails (`fail`) from one that could not run (`error`), because what is left out does not exist for the next step.
+- Ensure `## Output` in every subagent copies the Output Template below literally, changing only the size limits, the allowed values of `Status`, `Type`, `Severity` and `Rule`, and the fictional data, so that every reply has the same shape.
+- Ensure a change to the Output Template updates every subagent file in the same pull request.
+- Ensure `Status` holds one value from a fixed set of uppercase values (`APPROVED`, `APPROVED_WITH_MINOR`, `CHANGES_REQUIRED`, `DONE`, `PARTIAL`, `BLOCKED`, `NO_CHANGES`), never prose.
+- Ensure every finding, change, handoff and step is one row of the `### Items` table with the columns `ID | Type | Severity | Where | Problem | Fix | Rule`, every cell filled on one line, so that a person compares items at a glance and an agent reads every field by its column.
+- Ensure every item has an `ID` made of the subagent's prefix and a number (`R1`), and an item that acts on an item of another reply reuses that item's `ID`, so that a finding is traced from review to fix to test without copying its text.
+- Ensure `### Status` and `### Summary` come first, so that a person reads the outcome before the detail.
+- Ensure `Rule` names a rule file, a check, a threshold or a category of the subagent's checklist, never an invented label.
+- Ensure every count in `### Summary` matches the items of `### Items`, because the next step may read only the summary.
+- Ensure each `Finding` or `Handoff` row raised by the subagent (its own prefix) has one `diff` block under `### Diffs`, headed `#### {ID}`: `- ` lines with the exact lines at `Where` that show the problem, copied verbatim without `...`, notes or added lines, then `+ ` lines that apply exactly its `Fix` and differ from the `- ` lines, at most 5 of each, so that a person sees what fails and what replaces it in one block.
+- Ensure no item is reported whose fix is optional or "keep as is", and `### Not verified` holds at most 3 bullets of at most 15 words, so that the reply stays short.
+- Ensure each severity has a measurable definition in `## Output`, and an item that fits two severities takes the lower one, so that severity reliably decides what is fixed.
+- Ensure the output lists every changed file and every check result, separating a check that fails (`fail`) from one that could not run (`error`), with a check that was not run under `### Not verified`, because what is left out does not exist for the next step.
 - Ensure tool failures, skipped files and unverified facts go under a `### Not verified` heading instead of being dropped.
 - Ensure criteria are measurable (a rule file, a threshold, a check) instead of subjective ("important issues").
 - Do not wrap the reply in a code fence.
 
+### Output Template
+
+Reply in English, under {lines} lines and at most {items} items ordered by severity, following this exact structure: do not add, rename, reorder or omit headings, columns or labels; write `None` under an empty heading; write no text outside the template; and do not wrap the reply in a code fence.
+
+- Status: {fixed set of uppercase values}.
+- Summary: every count of the example, in the same order and with `0` included, matching the rows of `### Items`.
+- Items: one table row per item with the columns `ID | Type | Severity | Where | Problem | Fix | Rule`, every cell filled (`-` when empty) on one line, at most 12 words per cell, and `|` inside a cell written as `\|`.
+- ID: `{prefix}` and a number, or the `ID` of the item it acts on.
+- Type: {subset of `Finding`, `Change`, `Handoff`, `Step`}.
+- Severity: {fixed set of severities}, or `-` for an item with none; write it in uppercase.
+- Where: `{file}:{line}`, `{file}` for a whole file, or the subagent of a step, in backticks.
+- Problem: {what is wrong, or what the item addresses}.
+- Fix: {what to change, or what was changed}.
+- Rule: {rule files, checks, thresholds or checklist categories}, or `-` for an item with none.
+- Diffs: one `#### {ID}` heading and one `diff` code block for each Finding or Handoff row with the subagent's own prefix, or copied with its diff by a coordinator, in table order; `- ` lines hold the exact lines at Where, copied verbatim, then `+ ` lines apply exactly the Fix and differ from them, at most 5 of each; only `+ ` lines when code is added without replacing any (a missing test).
+- Checks: one bullet per command that ran, with `pass`, `fail` and only the failing lines, or `error` and the error when it ran but crashed; a check that was not run goes under `### Not verified`, never here.
+- Not verified: at most 3 bullets of at most 15 words each.
+- Do not report an item whose fix is optional or "keep as is".
+
+````markdown
+### Status
+
+{status}
+
+### Summary
+
+{severity} {count} | files {count}
+
+### Items
+
+| ID | Type | Severity | Where | Problem | Fix | Rule |
+| --- | --- | --- | --- | --- | --- | --- |
+| {id} | {Type} | {SEVERITY} | `{file}:{line}` | {problem} | {fix} | {rule} |
+
+### Diffs
+
+#### {id}
+
+```diff
+- {exact current lines, at most 5}
++ {lines that apply the fix, at most 5}
+```
+
+### Checks
+
+- {command}: {pass, fail with the failing lines, or error}
+
+### Not verified
+
+{at most 3 bullets} or None
+````
+
 ## Recommended Rules
 - Prefer `haiku` for simple lookups over `sonnet`, so that cost matches the task.
-- Prefer leaving optional fields (`maxTurns`, `skills`, `permissionMode`, `color`) unset when their defaults fit, so that the frontmatter stays short.
+- Prefer leaving optional fields (`skills`, `permissionMode`, `color`) unset when their defaults fit, so that the frontmatter stays short.
 - Prefer bodies under 80 lines, so that the system prompt stays cheap.
 - Prefer copying the structure of an existing subagent of the same kind (reviewer, writer, coordinator) when creating one.
 
@@ -77,12 +139,13 @@ This file defines the structure of every Claude Code subagent file, so that ever
 
 ## Examples
 - Valid: a read-only reviewer whose Bash is limited by a hook, with the parts in order and a short output.
-```markdown
+````markdown
 ---
 name: security-reviewer
 description: Reviews changes for security vulnerabilities. Use proactively after changes to external URLs, raw HTML rendering, environment variables or CI workflows.
 tools: Read, Grep, Glob, Bash
 model: sonnet
+maxTurns: 15
 hooks:
   PreToolUse:
     - matcher: "Bash"
@@ -111,25 +174,37 @@ Review the files named in the request; with none named, review the uncommitted c
 - Run `pnpm audit --prod` and report high and critical findings.
 
 ## Output
-Reply in English, under 40 lines and at most 10 findings, following this exact structure:
+Reply in English, under 40 lines and at most 10 items, following the Output Template:
 
-### Verdict
+### Status
 CHANGES_REQUIRED
 
-### Findings
-- high | `src/pages/post.astro:12` | `set:html` renders unescaped user input. | Render it as text. | owner: code-writer
+### Summary
+critical 0 | high 1 | medium 0 | low 0 | files 1
+
+### Items
+| ID | Type | Severity | Where | Problem | Fix | Rule |
+| --- | --- | --- | --- | --- | --- | --- |
+| S1 | Finding | HIGH | `src/pages/post.astro:12` | `set:html` renders unescaped user input | Render the body as text | XSS |
+
+### Diffs
+#### S1
+```diff
+- <div set:html={comment.body} />
++ <div>{comment.body}</div>
+```
 
 ### Checks
 - pnpm audit: pass
 
 ### Not verified
 None
-```
+````
 - Invalid: a persona with `emoji`, `vibe`, `## 🧠 Your Identity & Memory` and 300 lines of general knowledge, because it spends tokens without changing the result.
 
 ## Exceptions
 - Subagent with no command that checks its result: `## Verify` is omitted.
 - Subagent with no project-specific checks: `## Checklist` is omitted.
 - Subagent whose checklist lists kinds of output (test types, documentation types): `## Checklist` is named after them (`## Test types`).
-- Coordinator subagent: `## Checklist` is replaced by `## Flow`, as numbered steps naming the subagent of each step and the limit of repeated cycles; it passes each subagent only the lines it owns, verbatim, runs dependent steps one after another and independent ones in parallel, and asks once for the template again when a reply does not follow it.
+- Coordinator subagent: `## Checklist` holds numbered steps naming the subagent of each step and the limit of repeated cycles; it passes each subagent only the rows it owns, verbatim and with their diffs, runs dependent steps one after another and independent ones in parallel, and asks once for the template again when a reply does not follow it.
 - Global subagent (`~/.claude/agents`): the opening line names the kind of project instead of one project.
