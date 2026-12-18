@@ -1,6 +1,6 @@
 ---
 name: claude-config
-description: Create, update, audit or promote (project → global) Claude Code instruction files (CLAUDE.md, .claude/rules/*.md) at global (~/.claude) or project level, following the shared writing-standard skill plus Claude-specific catalog and rules. Use when creating, reviewing or editing any CLAUDE.md or rules file, setting up Claude for a new repo, or deciding where an instruction belongs.
+description: Create, update, audit or promote (project → global) Claude Code instruction files (CLAUDE.md, .claude/rules/*.md, skills/*/SKILL.md) at global (~/.claude) or project level, following the shared writing-standard skill plus Claude-specific catalog and rules. Use when creating, reviewing or editing any CLAUDE.md or rules file, setting up Claude for a new repo, or deciding where an instruction belongs.
 ---
 
 # Claude Config Standard
@@ -94,6 +94,7 @@ Topics are a closed list; technology files are open (one per technology the team
 | `security.md` | Auth, secrets, input validation, PII | source + config files |
 | `config.md` | Config files, env vars, profiles, feature flags | `**/application*.{yml,yaml,properties}`, `**/.env*`, `**/next.config.*` |
 | `infrastructure.md` | Docker, Kubernetes, CI/CD, observability | `**/Dockerfile*`, `**/.github/workflows/**`, `**/{k8s,helm}/**` |
+| `agents.md` | Subagent frontmatter, body structure and content | `**/.claude/agents/*.md` |
 | `domain.md` (project only) | Business vocabulary, entities, invariants | domain packages or folders |
 | `<technology>.md` | Language, framework or tool rules: stack choice, code, structure, tests | only that technology's files |
 
@@ -119,6 +120,15 @@ Global rules live in `~/.claude/rules/`; project rules in `<repo>/.claude/rules/
 |---|---|
 | Context | `<Term>: <description>.` |
 | Commands | ``<Purpose>: `<command>`.`` |
+
+### Skill Files
+- Write `description` as a trigger for the model ("Use when…"), with the key use case first.
+- Set `disable-model-invocation: true` when the skill has outward effects (push, pull request, messages) and must start only from `/name`.
+- Set `context: fork` when only the final result matters and the intermediate tool output would fill the main context.
+- Inject live data with `` !`command` `` lines instead of asking the model to run them.
+- Give goals and constraints, not step-by-step scripts, and leave out what the model already does by default.
+- End with a `## Gotchas` section listing the model's known failure points, and add to it each time the skill fails.
+- Put long references, scripts and examples in subfolders of the skill (`references/`, `scripts/`, `examples/`) and point to them from `SKILL.md`.
 
 ### Content Rules
 1. Project rules that contradict global start the bullet text with `Overrides global:` right after the lead (e.g., `Ensure Overrides global: ...`).

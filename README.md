@@ -52,6 +52,17 @@ Global conventions for any AI agent. Agents do not read this README.
 - PR review looks for bugs, violations of these conventions and of the project's, changes without tests, and accessibility, security and performance problems. It does not comment on formatting or lint.
 - Each project's validations (types, lint, tests) live in that project, not here.
 
+## Session habits
+
+Habits for the owner, not rules for the agent:
+
+- Keep context under about 40%: run `/compact <what to keep>` before auto-compact fires, and `/clear` when switching task.
+- Start a new session for each new task; use `/handoff` to carry over only what matters.
+- Rewind (`/rewind` or double Esc) to before a failed attempt and re-prompt with what was learned, instead of correcting on top of it.
+- For a large feature, have the agent interview with questions, write the plan, then execute it in a fresh session.
+- After a mediocre fix, ask to scrap it and implement the elegant solution with everything known now.
+- Type `/go` when a change is done, so it comes back verified, reviewed and in a pull request.
+
 ## Install on a new machine
 
 ```sh
