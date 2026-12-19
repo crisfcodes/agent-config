@@ -25,6 +25,7 @@ This file defines how any AI coding agent communicates, works and changes code i
 - Ensure work starts from the files and symbols named in the request.
 - Ensure statements are checked against the code, config or docs (including the installed version in the build manifest) before being made.
 - Ensure Context7 is used to fetch up-to-date documentation before writing code or stating facts about a library, framework, SDK, API or CLI tool.
+- Ensure web pages are read through the Chrome DevTools MCP (the logged-in browser session) instead of WebFetch or the `web-fetch` subagent, so that pages behind a sign-in load.
 - Ensure code uses the current API of the installed version, never deprecated patterns.
 - Ensure uncertainty is stated explicitly when a fact can't be verified.
 - Ensure results are reported truthfully, including failed tests and skipped steps with the reason.
