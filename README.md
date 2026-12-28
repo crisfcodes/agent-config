@@ -11,7 +11,7 @@ Global conventions for any AI agent. Agents do not read this README.
 | `templates/pull_request_template.md` | Standard PR description format for any project, based on the Kubernetes, Angular, React and Next.js templates |
 | `skills/<name>/SKILL.md` | Procedures (commit, writing standard, etc.) |
 | `install.sh` | Links each agent's global folder to this repo and enables automatic sync |
-| `hooks/sync.sh` | Commits and pushes each change when a Claude response ends, and pulls when a session starts |
+| `hooks/sync.py` | Commits and pushes each change when a Claude response ends, and pulls when a session starts. Tests: `python3 -B hooks/test_sync.py` |
 | `hooks/check-secrets.py` | Blocks prompts, file writes and Bash commands that contain secrets, in every project. Tests: `python3 -B hooks/test_check_secrets.py` |
 | `.github/workflows/pr-review.yml` | Automatic PR review, reusable from any repo |
 | `.github/workflows/ci-fix.yml` | Uses Claude to fix a failing CI on a PR and pushes the fix (maximum 2 attempts), reusable from any repo |
@@ -22,15 +22,15 @@ Global conventions for any AI agent. Agents do not read this README.
 ## How it works
 
 1. The owner edits a rule, a skill or `AGENTS.md`, by hand or by asking Claude (Claude uses the `claude-config` skill).
-2. When Claude's response ends, `hooks/sync.sh` makes one commit per changed rule or skill and pushes.
-3. When a Claude session starts on any machine, `hooks/sync.sh` pulls, so every machine uses the latest version.
+2. When Claude's response ends, `hooks/sync.py` makes one commit per changed rule or skill and pushes.
+3. When a Claude session starts on any machine, `hooks/sync.py` pulls, so every machine uses the latest version.
 4. In repos where PR review is enabled, each PR is reviewed against the `main` version of this repo.
 
 ### What is automated and what is not
 
 | Step | Who does it |
 |---|---|
-| Commit, push and pull of this repo | Script `hooks/sync.sh`, no AI. The message comes from the file name (`docs: update ui rule`) |
+| Commit, push and pull of this repo | Script `hooks/sync.py`, no AI. The message comes from the file name (`docs: update ui rule`) |
 | Linking folders and enabling hooks | Script `install.sh`, no AI, run once per machine |
 | PR review in other repos | AI (Claude, with `pr-review.yml`). Comments and fails the check if it finds bugs, security problems or convention violations that the owner has not accepted |
 | Writing the PR description and fixing the PR title | AI (Claude, inside `pr-review.yml`), if the description is empty or the title does not follow Conventional Commits, following the project's `.github/pull_request_template.md` or, if none exists, `templates/pull_request_template.md` |
@@ -45,7 +45,7 @@ Global conventions for any AI agent. Agents do not read this README.
 
 ### Validations
 
-- This repo runs no validations: there is no lint or CI, the hook tests run by hand, and `hooks/sync.sh` pushes any change without review.
+- This repo runs no validations: there is no lint or CI, the hook tests run by hand, and `hooks/sync.py` pushes any change without review.
 - `install.sh` does not enable the hooks when it runs in CI (`CI` set), so that PR review does not pull or push on this repo.
 - PR review fails if it finds a blocking problem; a problem the owner answered with a reason counts as accepted. The `review-override` label accepts, as an explicit owner decision, a PR that Claude cannot review because it changes the workflow that runs it; it stays in effect while the label is set.
 - PR review is not repeated if the changes are identical to ones already approved (for example, after updating the branch without conflicts), uses Sonnet with a maximum of 30 turns, and does not read lockfiles or generated files, to save tokens.
