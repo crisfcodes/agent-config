@@ -12,6 +12,7 @@ Global conventions for any AI agent. Agents do not read this README.
 | `skills/<name>/SKILL.md` | Procedures (commit, writing standard, etc.) |
 | `install.sh` | Links each agent's global folder to this repo and enables automatic sync |
 | `hooks/sync.sh` | Commits and pushes each change when a Claude response ends, and pulls when a session starts |
+| `hooks/check-secrets.py` | Blocks prompts, file writes and Bash commands that contain secrets, in every project. Tests: `python3 -B hooks/test_check_secrets.py` |
 | `.github/workflows/pr-review.yml` | Automatic PR review, reusable from any repo |
 | `.github/workflows/ci-fix.yml` | Uses Claude to fix a failing CI on a PR and pushes the fix (maximum 2 attempts), reusable from any repo |
 | `.github/workflows/dependency-review.yml` | Uses Claude to decide on major Dependabot updates: merge, migration or human review, reusable from any repo |
@@ -44,7 +45,7 @@ Global conventions for any AI agent. Agents do not read this README.
 
 ### Validations
 
-- This repo runs no validations: there is no lint, tests or CI, and `hooks/sync.sh` pushes any change without review.
+- This repo runs no validations: there is no lint or CI, the hook tests run by hand, and `hooks/sync.sh` pushes any change without review.
 - `install.sh` does not enable the hooks when it runs in CI (`CI` set), so that PR review does not pull or push on this repo.
 - PR review fails if it finds a blocking problem; a problem the owner answered with a reason counts as accepted. The `review-override` label accepts, as an explicit owner decision, a PR that Claude cannot review because it changes the workflow that runs it; it stays in effect while the label is set.
 - PR review is not repeated if the changes are identical to ones already approved (for example, after updating the branch without conflicts), uses Sonnet with a maximum of 30 turns, and does not read lockfiles or generated files, to save tokens.
